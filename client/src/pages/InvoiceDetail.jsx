@@ -6,7 +6,7 @@ import Loader from "../components/common/Loader.jsx";
 import Button from "../components/common/Button.jsx";
 
 // Same fixed brand accent as receipts, for consistent branding across the app.
-const INVOICE_ACCENT = { bg: "#2563EB" };
+const INVOICE_ACCENT = { bg: "#2B6F9F" };
 
 const InvoiceDetail = () => {
   const { token } = useParams();
@@ -311,7 +311,7 @@ const InvoiceDetail = () => {
               </p>
             )}
 
-            {/* SELLZA Branding */}
+            {/* StoreWise Branding */}
             <div className="mt-6 pt-4 border-t border-gray-100 text-center">
               <p className="text-xs text-gray-500 mb-1">Powered by</p>
 
@@ -319,11 +319,11 @@ const InvoiceDetail = () => {
                 className="text-base font-extrabold tracking-tight"
                 style={{ color: accent.bg }}
               >
-                SELLZA
+                StoreWise
               </p>
 
               <p className="text-[10px] text-gray-400 mt-0.5">
-                Sell smarter. Track everything.
+                Run sales. Track stock. Know your numbers.
               </p>
             </div>
           </div>

@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import BrandLockup from "../common/BrandLockup.jsx";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/sales/new", label: "New Sale" },
   { to: "/products", label: "Products" },
+  { to: "/purchases", label: "Purchases" },
   { to: "/customers", label: "Customers" },
   { to: "/receipts", label: "Receipts" },
   { to: "/invoices", label: "Invoices" },
@@ -13,34 +15,13 @@ const navItems = [
   { to: "/settings", label: "Settings" },
 ];
 
-const HamburgerIcon = () => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
-    <line x1="3" y1="6" x2="21" y2="6" />
-    <line x1="3" y1="12" x2="21" y2="12" />
-    <line x1="3" y1="18" x2="21" y2="18" />
+const MenuIcon = ({ close = false }) => close ? (
+  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="m6 6 12 12M18 6 6 18" />
   </svg>
-);
-
-const CloseIcon = () => (
-  <svg
-    width="22"
-    height="22"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-  >
-    <line x1="18" y1="6" x2="6" y2="18" />
-    <line x1="6" y1="6" x2="18" y2="18" />
+) : (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+    <path d="M4 6h16M4 12h16M4 18h16" />
   </svg>
 );
 
@@ -49,7 +30,6 @@ const DashboardLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-
   const closeSidebar = () => setSidebarOpen(false);
 
   const handleLogout = async () => {
@@ -59,102 +39,43 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row w-full overflow-x-hidden">
-      {/* Mobile top bar */}
-      <header className="md:hidden flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-20">
-        <span className="font-extrabold text-xl tracking-tight text-brand">
-          SELLZA
-        </span>
-
-        <button
-          onClick={() => setSidebarOpen(true)}
-          aria-label="Open menu"
-          className="p-1.5 text-gray-700 hover:bg-gray-100 rounded-md flex-shrink-0"
-        >
-          <HamburgerIcon />
+    <div className="app-frame flex w-full flex-col overflow-x-hidden md:flex-row">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
+        <Link to="/dashboard" aria-label="StoreWise dashboard"><BrandLockup compact /></Link>
+        <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="rounded-md p-2 text-gray-700 hover:bg-gray-100">
+          <MenuIcon />
         </button>
       </header>
 
-      {/* Mobile backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/40 z-30 md:hidden"
-          onClick={closeSidebar}
-          aria-hidden="true"
-        />
-      )}
+      {sidebarOpen && <button className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={closeSidebar} aria-label="Close navigation overlay" />}
 
-      {/* Sidebar */}
-      <aside
-        className={`fixed md:static inset-y-0 left-0 w-64 md:w-56 bg-white border-r border-gray-200 p-4 z-40
-          flex flex-col
-          transform transition-transform duration-200 ease-in-out md:translate-x-0
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        {/* Brand */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <span className="block font-extrabold text-2xl tracking-tight text-brand">
-              SELLZA
-            </span>
-
-            <span className="block text-[11px] text-gray-400 mt-0.5">
-              Sell smarter. Track everything.
-            </span>
-          </div>
-
-          <button
-            onClick={closeSidebar}
-            aria-label="Close menu"
-            className="md:hidden p-1 text-gray-500 hover:text-gray-800"
-          >
-            <CloseIcon />
-          </button>
+      <aside className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-5 transition-transform duration-200 md:static md:w-60 md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="mb-9 flex items-center justify-between">
+          <Link to="/dashboard" onClick={closeSidebar} aria-label="StoreWise dashboard"><BrandLockup light slogan /></Link>
+          <button onClick={closeSidebar} aria-label="Close menu" className="rounded-md p-1 text-white/75 hover:bg-white/10 md:hidden"><MenuIcon close /></button>
         </div>
 
-        {/* Navigation */}
-        <nav className="flex flex-col gap-1">
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-white/45">Workspace</p>
+        <nav className="flex flex-col gap-1" aria-label="Main navigation">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.to;
-
+            const isActive = location.pathname === item.to || (item.to === "/purchases" && location.pathname.startsWith("/purchases/"));
             return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={closeSidebar}
-                className={`text-sm rounded-md px-3 py-2 transition-colors ${
-                  isActive
-                    ? "bg-brand-light text-brand-dark font-medium"
-                    : "text-gray-700 hover:text-black hover:bg-gray-100"
-                }`}
-              >
+              <Link key={item.to} to={item.to} onClick={closeSidebar}
+                aria-current={isActive ? "page" : undefined}
+                className={`rounded-md px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        {/* Bottom section */}
-        <div className="mt-auto pt-4 border-t border-gray-100">
-          {user && (
-            <p className="text-xs text-gray-400 truncate mb-2 px-3">
-              {user.email}
-            </p>
-          )}
-
-          <button
-            onClick={handleLogout}
-            className="w-full text-left text-sm rounded-md px-3 py-2 text-danger hover:bg-red-50 transition-colors"
-          >
-            Log out
-          </button>
+        <div className="mt-auto border-t border-white/10 pt-4">
+          {user && <p className="mb-2 truncate px-3 text-xs text-white/55">{user.email}</p>}
+          <button onClick={handleLogout} className="w-full rounded-md px-3 py-2 text-left text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white">Log out</button>
         </div>
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 min-w-0 w-full overflow-x-hidden">
-        <Outlet />
-      </main>
+      <main className="app-content min-h-[calc(100vh-52px)] flex-1 overflow-x-hidden md:min-h-screen"><Outlet /></main>
     </div>
   );
 };

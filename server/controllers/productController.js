@@ -13,32 +13,8 @@ const requireBusiness = (req, res) => {
   return req.user.businessId;
 };
 
-// POST /api/products
-export const createProduct = async (req, res) => {
-  try {
-    const businessId = requireBusiness(req, res);
-    if (!businessId) return;
-
-    const { name, price, quantity, category, image } = req.body;
-
-    if (!name || price === undefined) {
-      return res.status(400).json({ success: false, message: "Product name and price are required" });
-    }
-
-    const product = await Product.create({
-      businessId,
-      name,
-      price,
-      quantity: quantity || 0,
-      category,
-      image,
-    });
-
-    res.status(201).json({ success: true, product });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
+const isClientValidationError = (error) =>
+  error.name === "ValidationError" || error.name === "CastError";
 
 // GET /api/products
 export const getProducts = async (req, res) => {
@@ -65,27 +41,45 @@ export const getProduct = async (req, res) => {
     }
     res.json({ success: true, product });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.name === "CastError" ? 400 : 500).json({ success: false, message: error.message });
   }
 };
 
-// PUT /api/products/:id
+// PUT /api/products/:id — stock is managed only through purchases and sales.
 export const updateProduct = async (req, res) => {
   try {
     const businessId = requireBusiness(req, res);
     if (!businessId) return;
 
-    const product = await Product.findOneAndUpdate(
-      { _id: req.params.id, businessId },
-      req.body,
-      { new: true, runValidators: true }
+    const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : {};
+    if (Object.prototype.hasOwnProperty.call(body, "quantity")) {
+      return res.status(400).json({
+        success: false,
+        message: "Quantity cannot be edited directly. Record a purchase to restock inventory.",
+      });
+    }
+
+    const editableFields = ["name", "price", "category", "image"];
+    const fieldsToUpdate = editableFields.filter((field) =>
+      Object.prototype.hasOwnProperty.call(body, field)
     );
+    if (fieldsToUpdate.length === 0) {
+      return res.status(400).json({ success: false, message: "No editable product fields were provided" });
+    }
+
+    const product = await Product.findOne({ _id: req.params.id, businessId });
     if (!product) {
       return res.status(404).json({ success: false, message: "Product not found" });
     }
+
+    for (const field of fieldsToUpdate) {
+      product[field] = body[field];
+    }
+    await product.save();
+
     res.json({ success: true, product });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(isClientValidationError(error) ? 400 : 500).json({ success: false, message: error.message });
   }
 };
 
@@ -101,6 +95,6 @@ export const deleteProduct = async (req, res) => {
     }
     res.json({ success: true, message: "Product deleted" });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(error.name === "CastError" ? 400 : 500).json({ success: false, message: error.message });
   }
 };

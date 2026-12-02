@@ -4,6 +4,8 @@ import api from "../services/api.js";
 import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
 import ImageUpload from "../components/common/ImageUpload.jsx";
+import BrandLockup from "../components/common/BrandLockup.jsx";
+import setupIllustration from "../assets/images/storewise-login-illustration.webp";
 
 const categories = [
   "Perfume", "Thrift / Fashion", "Shoes", "Cosmetics", "Phones / Electronics",
@@ -48,88 +50,119 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="w-full max-w-lg bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h1 className="text-xl font-semibold mb-1">Set up your business</h1>
-        <p className="text-sm text-gray-500 mb-6">
-          This information appears on your receipts and invoices. You can change it later in Settings.
-        </p>
+    <div className="min-h-screen bg-[#F7F9FC] lg:grid lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
+      <aside className="hidden min-h-screen flex-col justify-between bg-[#E8EFF6] px-8 py-8 lg:flex xl:px-12 2xl:px-16">
+        <BrandLockup slogan />
 
-        {error && (
-          <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-3 py-2">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <ImageUpload
-            label="Business logo (optional — you can add this later in Settings)"
-            value={form.logo}
-            onChange={(url) => setForm({ ...form, logo: url })}
+        <div className="mx-auto w-full max-w-lg">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-brand">BUSINESS PROFILE</p>
+          <h2 className="max-w-md text-3xl font-semibold leading-tight tracking-tight text-brand-dark xl:text-4xl">
+            Put your business details in one place.
+          </h2>
+          <p className="mt-4 max-w-md text-sm leading-6 text-gray-600 xl:text-base">
+            These details appear on your receipts and invoices. You can update them later in Settings.
+          </p>
+          <img
+            src={setupIllustration}
+            alt="A small-business owner recording shop stock in a notebook."
+            className="mx-auto mt-5 max-h-[360px] w-full object-contain object-right"
           />
+        </div>
 
-          <Input label="Business name" name="name" value={form.name} onChange={handleChange} required />
+        <p className="text-sm text-gray-600">A clear profile helps customers recognize your business.</p>
+      </aside>
 
-          <Input
-            label="Slogan (optional)"
-            name="slogan"
-            value={form.slogan}
-            onChange={handleChange}
-            placeholder="e.g. Home of Quality Wears"
-            maxLength={80}
-          />
+      <main className="flex min-h-screen items-center justify-center px-3 py-5 sm:px-4 lg:bg-transparent lg:px-8 lg:py-6">
+        <section className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6 lg:max-w-4xl lg:p-8">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-brand lg:hidden">Business details</p>
+          <h1 className="mb-1 text-xl font-semibold text-brand-dark lg:text-2xl">Set up your business</h1>
+          <p className="mb-5 text-sm leading-5 text-gray-600 lg:mb-6">
+            This information appears on your receipts and invoices. You can change it later in Settings.
+          </p>
 
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">Category</label>
-            <select
-              name="category"
-              value={form.category}
+          {error && (
+            <div role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="lg:col-span-2">
+              <ImageUpload
+                label="Business logo (optional — you can add this later in Settings)"
+                value={form.logo}
+                onChange={(url) => setForm({ ...form, logo: url })}
+              />
+            </div>
+
+            <Input label="Business name" name="name" value={form.name} onChange={handleChange} required />
+            <Input
+              label="Slogan (optional)"
+              name="slogan"
+              value={form.slogan}
               onChange={handleChange}
-              className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
-            >
-              <option value="">Select a category</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">Description</label>
-            <textarea
-              name="description"
-              value={form.description}
-              onChange={handleChange}
-              rows={2}
-              className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              placeholder="e.g. Home of Quality Wears"
+              maxLength={80}
             />
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="Phone" name="phone" value={form.phone} onChange={handleChange} />
-            <Input label="Business email" name="email" type="email" value={form.email} onChange={handleChange} />
-          </div>
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-gray-700">Category</label>
+              <select
+                name="category"
+                value={form.category}
+                onChange={handleChange}
+                className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              >
+                <option value="">Select a category</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
 
-          <Input label="Address" name="address" value={form.address} onChange={handleChange} />
+            <div className="flex flex-col gap-1">
+              <label className="text-sm font-medium text-gray-700">Description</label>
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                rows={2}
+                className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+              />
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="City" name="city" value={form.city} onChange={handleChange} />
-            <Input label="State" name="state" value={form.state} onChange={handleChange} />
-          </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+              <Input label="Phone" name="phone" value={form.phone} onChange={handleChange} />
+              <Input label="Business email" name="email" type="email" value={form.email} onChange={handleChange} />
+            </div>
 
-          <Input
-            label="Receipt footer message (optional)"
-            name="footerMessage"
-            value={form.footerMessage}
-            onChange={handleChange}
-            placeholder="Thank you for your patronage!"
-          />
+            <div className="lg:col-span-2">
+              <Input label="Address" name="address" value={form.address} onChange={handleChange} />
+            </div>
 
-          <Button type="submit" disabled={submitting} className="mt-2">
-            {submitting ? "Saving..." : "Finish setup"}
-          </Button>
-        </form>
-      </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+              <Input label="City" name="city" value={form.city} onChange={handleChange} />
+              <Input label="State" name="state" value={form.state} onChange={handleChange} />
+            </div>
+
+            <div className="lg:col-span-2">
+              <Input
+                label="Receipt footer message (optional)"
+                name="footerMessage"
+                value={form.footerMessage}
+                onChange={handleChange}
+                placeholder="Thank you for your patronage!"
+              />
+            </div>
+
+            <div className="lg:col-span-2">
+              <Button type="submit" disabled={submitting} className="mt-1 w-full py-2.5 sm:w-auto sm:min-w-40">
+                {submitting ? "Saving..." : "Finish setup"}
+              </Button>
+            </div>
+          </form>
+        </section>
+      </main>
     </div>
   );
 };

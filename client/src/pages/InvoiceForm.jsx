@@ -5,6 +5,9 @@ import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
 import Loader from "../components/common/Loader.jsx";
 
+const hasSellingPrice = (product) =>
+  typeof product.price === "number" && Number.isFinite(product.price) && product.price >= 0;
+
 const InvoiceForm = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
@@ -49,7 +52,7 @@ const InvoiceForm = () => {
   const handleAddProduct = () => {
     if (!selectedProductId || selectedQty < 1) return;
     const product = products.find((p) => p._id === selectedProductId);
-    if (!product) return;
+    if (!product || !hasSellingPrice(product)) return;
     setCart((prev) => [
       ...prev,
       { key: `${product._id}-${Date.now()}`, productId: product._id, name: product.name, price: product.price, quantity: Number(selectedQty) },
@@ -108,6 +111,8 @@ const InvoiceForm = () => {
   };
 
   if (loadingProducts) return <Loader label="Loading..." />;
+  const pricedProducts = products.filter(hasSellingPrice);
+  const hasUnpricedProducts = products.some((product) => !hasSellingPrice(product));
 
   return (
     <div className="p-6 max-w-xl">
@@ -165,7 +170,7 @@ const InvoiceForm = () => {
         <div className="border-t border-gray-200 pt-4 mt-2">
           <p className="text-sm font-medium text-gray-700 mb-3">Add items</p>
 
-          {products.length > 0 && (
+          {pricedProducts.length > 0 && (
             <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-3">
               <div className="flex-1 flex flex-col gap-1">
                 <label className="text-xs text-gray-500">From your products</label>
@@ -175,7 +180,7 @@ const InvoiceForm = () => {
                   className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
                 >
                   <option value="">Select a product</option>
-                  {products.map((p) => (
+                  {pricedProducts.map((p) => (
                     <option key={p._id} value={p._id}>
                       {p.name} — ₦{Number(p.price).toLocaleString()}
                     </option>
@@ -190,6 +195,8 @@ const InvoiceForm = () => {
               </Button>
             </div>
           )}
+
+          {hasUnpricedProducts && <p className="mb-3 text-xs text-amber-800">Products without a selling price can’t be added to an invoice. Set their price in Products first.</p>}
 
           <p className="text-xs text-gray-400 mb-2">Or add a custom line item (e.g. a service):</p>
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">

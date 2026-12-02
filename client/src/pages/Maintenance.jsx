@@ -2,10 +2,10 @@ const Maintenance = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-6 py-12">
       <div className="w-full max-w-lg text-center">
-        {/* SELLZA Logo */}
+        {/* StoreWise Logo */}
         <div className="mb-12">
           <span className="text-3xl font-extrabold tracking-tight text-brand">
-            SELLZA
+            StoreWise
           </span>
         </div>
 
@@ -17,7 +17,7 @@ const Maintenance = () => {
             height="44"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="#2563EB"
+            stroke="#2B6F9F"
             strokeWidth="1.7"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -35,7 +35,7 @@ const Maintenance = () => {
         </h1>
 
         <p className="mx-auto max-w-md text-sm leading-7 text-slate-500 sm:text-base">
-          SELLZA is currently undergoing scheduled maintenance as we work to
+          StoreWise is currently undergoing scheduled maintenance as we work to
           improve your experience. We're making a few improvements behind the
           scenes. Thank you for your patience.
         </p>
@@ -49,7 +49,7 @@ const Maintenance = () => {
         </div>
 
         <p className="mt-16 text-xs text-slate-400">
-          © {new Date().getFullYear()} SELLZA. All rights reserved.
+          © {new Date().getFullYear()} StoreWise. All rights reserved.
         </p>
       </div>
     </div>

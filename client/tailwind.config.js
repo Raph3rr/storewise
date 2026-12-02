@@ -5,15 +5,15 @@ export default {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#2563EB", // Primary
-          dark: "#1D4ED8",    // Primary (pressed/hover state)
-          navy: "#1E3A8A",    // Dark
-          light: "#EFF6FF",   // Light
+          DEFAULT: "#2B6F9F",
+          dark: "#1F3A5F",
+          navy: "#1F3A5F",
+          light: "#E8EFF6",
         },
-        surface: "#F8FAFC",   // Background
-        ink: "#0F172A",       // Text
-        success: "#16A34A",
-        danger: "#DC2626",
+        surface: "#F7F9FC",
+        ink: "#263238",
+        success: "#2F6B52",
+        danger: "#B34D43",
       },
     },
   },

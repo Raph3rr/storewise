@@ -43,6 +43,9 @@ export const createInvoice = async (req, res) => {
         if (!product) {
           return res.status(404).json({ success: false, message: `Product not found: ${productId}` });
         }
+        if (typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0) {
+          return res.status(400).json({ success: false, message: `Set a selling price for "${product.name}" before adding it to an invoice` });
+        }
         name = product.name;
         price = product.price;
       } else {

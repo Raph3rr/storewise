@@ -18,6 +18,7 @@ const NewSale = () => {
   const [submitting, setSubmitting] = useState(false);
   const [prefillNote, setPrefillNote] = useState("");
   const [skippedItems, setSkippedItems] = useState([]);
+  const [blockedInvoiceItems, setBlockedInvoiceItems] = useState([]);
 
   const [customerName, setCustomerName] = useState("");
   const [selectedProductId, setSelectedProductId] = useState("");
@@ -44,18 +45,22 @@ const NewSale = () => {
 
           const matched = [];
           const skipped = [];
+          const blocked = [];
           invoice.items.forEach((item) => {
             // Only items tied to a real product in the catalog can be pre-filled —
             // a custom line item on an invoice (e.g. a service) has nothing to deduct stock from.
-            const stillExists = item.productId && data.products.some((p) => p._id === item.productId);
+            const product = item.productId && data.products.find((p) => p._id === item.productId);
+            const stillExists = Boolean(product && typeof product.price === "number" && Number.isFinite(product.price) && product.price >= 0 && product.quantity >= item.quantity);
             if (stillExists) {
               matched.push({ productId: item.productId, name: item.name, price: item.price, quantity: item.quantity });
             } else {
               skipped.push(item.name);
+              if (item.productId) blocked.push(item.name);
             }
           });
           setCart(matched);
           setSkippedItems(skipped);
+          setBlockedInvoiceItems(blocked);
           setPrefillNote(`Pre-filled from the invoice you just marked paid for ${invoice.customerName}. Review before recording.`);
         }
       } catch (err) {
@@ -71,7 +76,7 @@ const NewSale = () => {
   const handleAddToCart = () => {
     if (!selectedProductId || selectedQty < 1) return;
     const product = products.find((p) => p._id === selectedProductId);
-    if (!product) return;
+    if (!product || product.quantity < 1 || typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0) return;
 
     setCart((prev) => {
       const existing = prev.find((item) => item.productId === product._id);
@@ -103,7 +108,12 @@ const NewSale = () => {
       const { data } = await api.post("/sales", {
         customerId: selectedCustomerId || undefined,
         customerName: customerName || undefined,
-        items: cart.map(({ productId, quantity }) => ({ productId, quantity })),
+        invoiceId: fromInvoiceId || undefined,
+        items: cart.map(({ productId, quantity, price }) => ({
+          productId,
+          quantity,
+          ...(fromInvoiceId ? { invoicePrice: Number(price) } : {}),
+        })),
       });
       navigate(`/receipt/${data.receipt.token}`);
     } catch (err) {
@@ -115,14 +125,16 @@ const NewSale = () => {
 
   if (loadingProducts) return <Loader label="Loading products..." />;
 
+  const saleableProducts = products.filter((product) => product.quantity > 0 && typeof product.price === "number" && Number.isFinite(product.price) && product.price >= 0);
+
   if (!loadingProducts && products.length === 0) {
     return (
       <div className="p-6">
         <h1 className="text-xl font-semibold mb-4">New Sale</h1>
         <p className="text-gray-500 text-sm">
           You don't have any products yet.{" "}
-          <button onClick={() => navigate("/products/new")} className="text-brand hover:underline">
-            Add a product first
+          <button onClick={() => navigate("/purchases/new")} className="text-brand hover:underline">
+            Record a purchase first
           </button>
           .
         </p>
@@ -148,8 +160,14 @@ const NewSale = () => {
 
       {skippedItems.length > 0 && (
         <div className="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2">
-          These invoice items weren't from your product catalog, so add them manually if needed:{" "}
+          These invoice items could not be added to the sale because they are not priced catalogue products:{" "}
           <strong>{skippedItems.join(", ")}</strong>
+        </div>
+      )}
+
+      {blockedInvoiceItems.length > 0 && (
+        <div role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
+          This invoice cannot be recorded as a sale until its linked products are priced and have enough stock: <strong>{blockedInvoiceItems.join(", ")}</strong>. The invoice remains paid; resolve the inventory issue before retrying.
         </div>
       )}
 
@@ -194,8 +212,8 @@ const NewSale = () => {
           >
             <option value="">Select a product</option>
             {products.map((p) => (
-              <option key={p._id} value={p._id} disabled={p.quantity < 1}>
-                {p.name} — ₦{Number(p.price).toLocaleString()} ({p.quantity} in stock)
+              <option key={p._id} value={p._id} disabled={p.quantity < 1 || typeof p.price !== "number" || !Number.isFinite(p.price) || p.price < 0}>
+                {p.name} — {typeof p.price !== "number" || p.price < 0 ? "selling price needed" : `₦${p.price.toLocaleString()}`} ({p.quantity} in stock)
               </option>
             ))}
           </select>
@@ -213,6 +231,12 @@ const NewSale = () => {
           Add
         </Button>
       </div>
+
+      {products.length > 0 && saleableProducts.length === 0 && (
+        <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          No products are ready to sell. Add stock through Purchases and set a selling price in Products.
+        </p>
+      )}
 
       {cart.length > 0 && (
         <div className="mt-6 bg-white border border-gray-200 rounded-lg overflow-hidden">
@@ -253,7 +277,7 @@ const NewSale = () => {
       )}
 
       <div className="flex gap-3 mt-6">
-        <Button onClick={handleSubmit} disabled={submitting || cart.length === 0}>
+        <Button onClick={handleSubmit} disabled={submitting || cart.length === 0 || blockedInvoiceItems.length > 0}>
           {submitting ? "Recording sale..." : "Record Sale"}
         </Button>
         <Button type="button" variant="secondary" onClick={() => navigate("/dashboard")}>

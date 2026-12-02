@@ -1,8 +1,5 @@
-SELLZA public assets
+StoreWise public assets
 
-Copy all files in this folder into your project’s client/public/ folder.
-The app icons use SELLZA blue (#2563EB) and a simple receipt/check mark motif.
-site.webmanifest configures the install name, colours, start URL and icons.
-robots.txt and sitemap.xml currently reference only the public homepage.
-No service worker is included because offline caching is not currently required.
-Do not add a Netlify _redirects file to this Vercel project.
+The app uses a local deep-pine StoreWise icon and a matching install manifest. brand-icon.svg is the icon source artwork; the installable PNG sizes are derived from that vector. The Open Graph preview follows the StoreWise identity.
+
+The existing robots.txt and sitemap.xml continue to reference the current public homepage URL. No service worker is added because offline caching is not required.

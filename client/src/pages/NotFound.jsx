@@ -4,10 +4,10 @@ const NotFound = () => {
   return (
     <div className="flex min-h-screen items-center justify-center bg-surface px-6 py-12">
       <div className="w-full max-w-lg text-center">
-        {/* SELLZA Logo */}
+        {/* StoreWise Logo */}
         <Link to="/" className="mb-12 inline-block">
           <span className="text-3xl font-extrabold tracking-tight text-brand">
-            SELLZA
+            StoreWise
           </span>
         </Link>
 
@@ -33,7 +33,7 @@ const NotFound = () => {
         </Link>
 
         <p className="mt-16 text-xs text-slate-400">
-          © {new Date().getFullYear()} SELLZA. All rights reserved.
+          © {new Date().getFullYear()} StoreWise. All rights reserved.
         </p>
       </div>
     </div>

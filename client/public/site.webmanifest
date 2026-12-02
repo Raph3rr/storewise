@@ -1,32 +1,17 @@
 {
   "id": "/",
-  "name": "SELLZA \u2014 Sell. Invoice. Grow.",
-  "short_name": "SELLZA",
-  "description": "Record sales and generate professional digital invoices and receipts for your business.",
+  "name": "StoreWise — Run sales. Track stock. Know your numbers.",
+  "short_name": "StoreWise",
+  "description": "Record purchases, manage product stock, track sales and keep business records together.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FFFFFF",
-  "theme_color": "#2563EB",
+  "background_color": "#F7F9FC",
+  "theme_color": "#2B6F9F",
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

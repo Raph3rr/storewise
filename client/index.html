@@ -1,298 +1,67 @@
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    />
-
-    <!-- Primary SEO -->
-    <title>SELLZA — Sell. Invoice. Grow.</title>
-
-    <meta
-      name="description"
-      content="Record sales and generate professional digital invoices and receipts for your business with SELLZA. Simple sales tracking for your business."
-    />
-
-    <meta name="application-name" content="SELLZA" />
-    <meta name="author" content="SELLZA" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StoreWise — Run sales. Track stock. Know your numbers.</title>
+    <meta name="description" content="Record purchases, manage product stock, track sales, and keep business records together with StoreWise." />
+    <meta name="application-name" content="StoreWise" />
+    <meta name="author" content="StoreWise" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#2563EB" />
-
-    <link
-      rel="canonical"
-      href="https://sellza-kappa.vercel.app/"
-    />
-
-    <!-- PWA Manifest -->
-    <link
-      rel="manifest"
-      href="/site.webmanifest"
-    />
-
-    <!-- Favicons -->
+    <meta name="theme-color" content="#2B6F9F" />
+    <link rel="canonical" href="https://sellza-kappa.vercel.app/" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon-16x16.png"
-    />
-
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="/favicon-32x32.png"
-    />
-
-    <!-- Apple Touch Icon -->
-    <link
-      rel="apple-touch-icon"
-      href="/apple-touch-icon.png"
-    />
-
-    <!-- Mobile App Metadata -->
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="SELLZA" />
-    <meta
-      name="apple-mobile-web-app-status-bar-style"
-      content="default"
-    />
-
-    <!-- Open Graph / WhatsApp / Facebook -->
+    <meta name="apple-mobile-web-app-title" content="StoreWise" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="SELLZA" />
-
-    <meta
-      property="og:title"
-      content="SELLZA — Sell. Invoice. Grow."
-    />
-
-    <meta
-      property="og:description"
-      content="Professional receipts. Simple sales tracking. Record sales and generate digital invoices and receipts for your business."
-    />
-
-    <meta
-      property="og:url"
-      content="https://sellza-kappa.vercel.app/"
-    />
-
-    <meta
-      property="og:image"
-      content="https://sellza-kappa.vercel.app/og-image.png"
-    />
-
+    <meta property="og:site_name" content="StoreWise" />
+    <meta property="og:title" content="StoreWise — Run sales. Track stock. Know your numbers." />
+    <meta property="og:description" content="Record purchases, keep product stock current, track everyday sales and business records in one clear workspace." />
+    <meta property="og:url" content="https://sellza-kappa.vercel.app/" />
+    <meta property="og:image" content="https://sellza-kappa.vercel.app/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-
-    <meta
-      property="og:image:alt"
-      content="SELLZA - Professional receipts and simple sales tracking"
-    />
-
-    <!-- Twitter / X -->
+    <meta property="og:image:alt" content="StoreWise — Run sales. Track stock. Know your numbers." />
     <meta name="twitter:card" content="summary_large_image" />
-
-    <meta
-      name="twitter:title"
-      content="SELLZA — Sell. Invoice. Grow."
-    />
-
-    <meta
-      name="twitter:description"
-      content="Professional receipts. Simple sales tracking."
-    />
-
-    <meta
-      name="twitter:image"
-      content="https://sellza-kappa.vercel.app/og-image.png"
-    />
-
-    <!-- Initial Loading Skeleton -->
+    <meta name="twitter:title" content="StoreWise — Run sales. Track stock. Know your numbers." />
+    <meta name="twitter:description" content="Purchases, products and everyday sales in one clear workspace." />
+    <meta name="twitter:image" content="https://sellza-kappa.vercel.app/og-image.png" />
     <style>
-      * {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        background: #f9fafb;
-        font-family: Arial, Helvetica, sans-serif;
-      }
-
-      #initial-loader {
-        min-height: 100vh;
-        padding: 24px;
-        background: #f9fafb;
-      }
-
-      .loader-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 64px;
-      }
-
-      .loader-logo {
-        color: #2563eb;
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -1px;
-      }
-
-      .loader-menu {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-      }
-
-      .loader-content {
-        max-width: 1100px;
-        margin: 0 auto;
-      }
-
-      .loader-line,
-      .loader-card,
-      .loader-button {
-        background: #e5e7eb;
-        animation: loader-pulse 1.5s ease-in-out infinite;
-      }
-
-      .loader-line {
-        height: 13px;
-        border-radius: 6px;
-        margin-bottom: 14px;
-      }
-
-      .loader-title {
-        width: 70%;
-        max-width: 420px;
-        height: 30px;
-        margin-bottom: 20px;
-      }
-
-      .loader-description {
-        width: 85%;
-        max-width: 520px;
-      }
-
-      .loader-button {
-        width: 145px;
-        height: 42px;
-        border-radius: 8px;
-        margin-top: 24px;
-      }
-
-      .loader-cards {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
-        margin-top: 56px;
-      }
-
-      .loader-card {
-        height: 125px;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        background: #fff;
-        padding: 20px;
-      }
-
-      .loader-card-line {
-        height: 12px;
-        width: 65%;
-        margin-bottom: 22px;
-        border-radius: 6px;
-        background: #e5e7eb;
-      }
-
-      .loader-card-value {
-        width: 45%;
-        height: 22px;
-        border-radius: 6px;
-        background: #e5e7eb;
-      }
-
-      @keyframes loader-pulse {
-        0%, 100% {
-          opacity: 1;
-        }
-
-        50% {
-          opacity: 0.45;
-        }
-      }
-
-      @media (min-width: 768px) {
-        #initial-loader {
-          padding: 40px 7%;
-        }
-
-        .loader-header {
-          margin-bottom: 90px;
-        }
-
-        .loader-title {
-          height: 40px;
-        }
-
-        .loader-cards {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #F7F9FC; color: #263238; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      #initial-loader { min-height: 100vh; padding: 20px; background: #F7F9FC; }
+      .loader-header { display: flex; align-items: center; margin-bottom: 34px; }
+      .loader-logo { color: #2B6F9F; font-size: 20px; font-weight: 680; letter-spacing: -.5px; }
+      .loader-content { max-width: 760px; margin: 0 auto; }
+      .loader-line, .loader-button { background: #E8EFF6; animation: loader-pulse 1.5s ease-in-out infinite; }
+      .loader-line { height: 11px; border-radius: 4px; margin-bottom: 11px; }
+      .loader-title { width: 72%; max-width: 370px; height: 28px; margin-bottom: 16px; }
+      .loader-description { width: 82%; max-width: 470px; }
+      .loader-button { width: 148px; height: 40px; border-radius: 6px; margin-top: 20px; }
+      @keyframes loader-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+      @media (min-width: 768px) { #initial-loader { padding: 28px 7%; } .loader-header { margin-bottom: 44px; } .loader-title { height: 34px; } }
+      @media (prefers-reduced-motion: reduce) { .loader-line, .loader-button { animation: none; } }
     </style>
   </head>
-
   <body>
     <div id="root">
-      <!-- Visible before React starts -->
       <div id="initial-loader">
-        <header class="loader-header">
-          <span class="loader-logo">SELLZA</span>
-          <div class="loader-menu loader-line"></div>
-        </header>
-
+          <header class="loader-header"><span class="loader-logo">StoreWise</span></header>
         <main class="loader-content">
           <div class="loader-line loader-title"></div>
           <div class="loader-line loader-description"></div>
           <div class="loader-line loader-description"></div>
           <div class="loader-button"></div>
-
-          <div class="loader-cards">
-            <div class="loader-card">
-              <div class="loader-card-line"></div>
-              <div class="loader-card-value"></div>
-            </div>
-
-            <div class="loader-card">
-              <div class="loader-card-line"></div>
-              <div class="loader-card-value"></div>
-            </div>
-
-            <div class="loader-card">
-              <div class="loader-card-line"></div>
-              <div class="loader-card-value"></div>
-            </div>
-
-            <div class="loader-card">
-              <div class="loader-card-line"></div>
-              <div class="loader-card-value"></div>
-            </div>
-          </div>
         </main>
       </div>
     </div>
-
-    <script
-      type="module"
-      src="/src/main.jsx"
-    ></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

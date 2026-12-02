@@ -2,120 +2,66 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import Input from "../components/common/Input.jsx";
+import PasswordInput from "../components/common/PasswordInput.jsx";
 import Button from "../components/common/Button.jsx";
-import regbg from "../assets/images/logregbg.jpg";
+import BrandLockup from "../components/common/BrandLockup.jsx";
+import illustration from "../assets/images/storewise-signup-illustration.webp";
 
 const Register = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
-
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
     if (form.password !== form.confirmPassword) {
       setError("Passwords do not match");
       return;
     }
-
     setSubmitting(true);
     try {
       await register(form);
-      // New users go to onboarding first (business setup), per the guide's flow.
       navigate("/onboarding");
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          "Something went wrong. Please try again.",
-      );
+      setError(err.response?.data?.message || "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center  bg-cover bg-center p-4"
-      style={{ backgroundImage: `url(${regbg})` }}
-    >
-      <div className="w-full max-w-sm bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h1 className="text-xl font-semibold mb-1">Create your account</h1>
-        <p className="text-sm text-gray-500 mb-6">
-          Start tracking sales and sending professional receipts.
-        </p>
+    <div className="auth-page">
+      <section className="auth-story">
+        <Link to="/" aria-label="StoreWise home"><BrandLockup slogan /></Link>
+        <div className="auth-story-copy">
+          <p className="section-label">A straightforward way to track stock</p>
+          <h1 className="auth-story-title">Know what comes in. Know what sells.</h1>
+          <p className="auth-story-text">Record purchases, keep products up to date and follow each sale.</p>
+        </div>
+        <img src={illustration} alt="Small-business products being packed and recorded" className="auth-illustration" />
+      </section>
 
-        {error && (
-          <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-3 py-2">
-            {error}
-          </div>
-        )}
+      <section className="auth-form-side">
+        <div className="auth-card">
+          <div className="auth-mobile-brand"><Link to="/" aria-label="StoreWise home"><BrandLockup compact /></Link></div>
+          <h2 className="auth-heading">Create your account</h2>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <Input
-            label="Full name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
-          <Input
-            label="Email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
-          <Input
-            label="Phone"
-            name="phone"
-            value={form.phone}
-            onChange={handleChange}
-          />
-          <Input
-            label="Password"
-            name="password"
-            type="password"
-            value={form.password}
-            onChange={handleChange}
-            required
-            minLength={6}
-          />
-          <Input
-            label="Confirm password"
-            name="confirmPassword"
-            type="password"
-            value={form.confirmPassword}
-            onChange={handleChange}
-            required
-            minLength={6}
-          />
-          <Button type="submit" disabled={submitting} className="mt-2">
-            {submitting ? "Creating account..." : "Create account"}
-          </Button>
-        </form>
-
-        <p className="text-sm text-gray-500 mt-4 text-center">
-          Already have an account?{" "}
-          <Link to="/login" className="text-brand hover:underline">
-            Log in
-          </Link>
-        </p>
-      </div>
+          {error && <div role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">{error}</div>}
+          <form onSubmit={handleSubmit} className="auth-form-fields mt-4">
+            <Input label="Full name" name="name" autoComplete="name" value={form.name} onChange={handleChange} required />
+            <Input label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+            <Input label="Phone (optional)" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} />
+            <PasswordInput label="Password" name="password" autoComplete="new-password" value={form.password} onChange={handleChange} required minLength={6} />
+            <PasswordInput label="Confirm password" name="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} required minLength={6} />
+            <Button type="submit" disabled={submitting} className="mt-1 w-full py-2.5">{submitting ? "Creating account..." : "Create account"}</Button>
+          </form>
+          <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+        </div>
+      </section>
     </div>
   );
 };

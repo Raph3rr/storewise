@@ -44,6 +44,21 @@ const Invoices = () => {
   const handleMarkPaid = async (id) => {
     setMarkingId(id);
     try {
+      const invoice = invoices.find((item) => item._id === id);
+      const stockLines = (invoice?.items || []).filter((item) => item.productId);
+      if (stockLines.length > 0) {
+        const { data } = await api.get("/products");
+        const products = data.products || [];
+        const blocked = stockLines.filter((line) => {
+          const product = products.find((item) => item._id === line.productId);
+          return !product || typeof product.price !== "number" || !Number.isFinite(product.price) || product.price < 0 || product.quantity < line.quantity;
+        });
+        if (blocked.length > 0) {
+          alert(`This invoice cannot be converted into a sale yet. Add stock and set a valid selling price for: ${blocked.map((item) => item.name).join(", ")}. The invoice remains unpaid.`);
+          setMarkingId(null);
+          return;
+        }
+      }
       await api.post(`/invoices/${id}/payment`);
       navigate(`/sales/new?fromInvoice=${id}`);
     } catch (err) {
@@ -137,4 +152,3 @@ const Invoices = () => {
 };
 
 export default Invoices;
-

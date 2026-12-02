@@ -7,8 +7,8 @@ import Button from "../components/common/Button.jsx";
 
 // Every receipt uses the app's brand color as its accent.
 const RECEIPT_ACCENT = {
-  bg: "#2563EB",
-  light: "#EFF6FF",
+  bg: "#2B6F9F",
+  light: "#E8EFF6",
 };
 
 const PublicReceipt = () => {
@@ -75,7 +75,7 @@ const PublicReceipt = () => {
         throw new Error("Could not create receipt image.");
       }
 
-      const file = new File([blob], `sellza-receipt-${token.slice(0, 8)}.png`, {
+      const file = new File([blob], `storewise-receipt-${token.slice(0, 8)}.png`, {
         type: "image/png",
       });
 
@@ -239,7 +239,7 @@ const PublicReceipt = () => {
               </p>
             )}
 
-            {/* SELLZA Branding */}
+            {/* StoreWise Branding */}
             <div className="mt-6 pt-4 border-t border-gray-100 text-center">
               <p className="text-xs text-gray-500 mb-1">Powered by</p>
 
@@ -247,11 +247,11 @@ const PublicReceipt = () => {
                 className="text-base font-extrabold tracking-tight"
                 style={{ color: accent.bg }}
               >
-                SELLZA
+                StoreWise
               </p>
 
               <p className="text-[10px] text-gray-400 mt-0.5">
-                Sell smarter. Track everything.
+                Run sales. Track stock. Know your numbers.
               </p>
             </div>
           </div>

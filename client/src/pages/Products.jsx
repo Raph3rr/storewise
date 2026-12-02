@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
@@ -9,168 +9,109 @@ const Products = () => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const [threshold, setThreshold] = useState(5);
   const [thresholdInput, setThresholdInput] = useState("5");
   const [savingThreshold, setSavingThreshold] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
+    setError("");
     try {
       const [productsRes, businessRes] = await Promise.allSettled([api.get("/products"), api.get("/business")]);
-      if (productsRes.status === "fulfilled") setProducts(productsRes.value.data.products);
-      else setError(productsRes.reason?.response?.data?.message || "Could not load products");
-
+      if (productsRes.status === "fulfilled") setProducts(productsRes.value.data.products || []);
+      else setError(productsRes.reason?.response?.data?.message || "Could not load products.");
       if (businessRes.status === "fulfilled") {
-        const t = businessRes.value.data.business.lowStockThreshold ?? 5;
-        setThreshold(t);
-        setThresholdInput(String(t));
+        const value = businessRes.value.data.business.lowStockThreshold ?? 5;
+        setThreshold(value);
+        setThresholdInput(String(value));
       }
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
-  useEffect(() => {
-    loadAll();
-  }, []);
+  useEffect(() => { loadAll(); }, []);
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this product? This cannot be undone.")) return;
     try {
       await api.delete(`/products/${id}`);
-      setProducts((prev) => prev.filter((p) => p._id !== id));
-    } catch (err) {
-      alert(err.response?.data?.message || "Could not delete product");
-    }
+      setProducts((prev) => prev.filter((product) => product._id !== id));
+    } catch (err) { window.alert(err.response?.data?.message || "Could not delete product."); }
   };
 
   const handleSaveThreshold = async () => {
     const value = Number(thresholdInput);
-    if (Number.isNaN(value) || value < 0) return;
+    if (!Number.isFinite(value) || value < 0) return;
     setSavingThreshold(true);
-    try {
-      await api.put("/business", { lowStockThreshold: value });
-      setThreshold(value);
-    } catch (err) {
-      alert(err.response?.data?.message || "Could not save alert setting");
-    } finally {
-      setSavingThreshold(false);
-    }
+    try { await api.put("/business", { lowStockThreshold: value }); setThreshold(value); }
+    catch (err) { window.alert(err.response?.data?.message || "Could not save alert setting."); }
+    finally { setSavingThreshold(false); }
   };
 
-  const lowStockProducts = products.filter((p) => p.quantity <= threshold);
+  const lowStockProducts = products.filter((product) => product.quantity <= threshold);
+  const visibleProducts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return products.filter((product) => {
+      const matchesQuery = !query || `${product.name} ${product.category || ""}`.toLowerCase().includes(query);
+      const unpriced = product.price === null || product.price === undefined || !Number.isFinite(Number(product.price));
+      const matchesFilter = filter === "all" || (filter === "low" && product.quantity > 0 && product.quantity <= threshold) || (filter === "out" && product.quantity <= 0) || (filter === "unpriced" && unpriced);
+      return matchesQuery && matchesFilter;
+    });
+  }, [products, search, filter, threshold]);
 
   return (
-    <div className="p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-xl font-semibold">Products</h1>
-        <Link to="/products/new">
-          <Button>+ Add Product</Button>
-        </Link>
+    <div className="page-shell">
+      <div className="page-header">
+        <div><p className="section-label">Inventory</p><h1 className="page-title mt-2">Products</h1><p className="page-subtitle">Your catalogue and current stock, kept in one place.</p></div>
+        <Link to="/purchases/new"><Button>Record purchase</Button></Link>
       </div>
 
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm bg-gray-50 border border-gray-200 rounded-md px-3 py-2 w-full sm:w-fit">
-        <span className="text-gray-600">Notify me when stock reaches</span>
-        <input
-          type="number"
-          min="0"
-          value={thresholdInput}
-          onChange={(e) => setThresholdInput(e.target.value)}
-          className="w-16 rounded border border-gray-300 px-2 py-1 text-center"
-        />
+      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
+        <span className="text-gray-600">Alert me at</span>
+        <input aria-label="Low-stock alert threshold" type="number" min="0" value={thresholdInput} onChange={(event) => setThresholdInput(event.target.value)} className="w-20 rounded border border-gray-300 px-2 py-1 text-center" />
         <span className="text-gray-600">units or fewer</span>
-        <button
-          onClick={handleSaveThreshold}
-          disabled={savingThreshold || Number(thresholdInput) === threshold}
-          className="text-brand hover:underline disabled:text-gray-300 disabled:no-underline ml-1"
-        >
-          {savingThreshold ? "Saving..." : "Save"}
-        </button>
+        <button onClick={handleSaveThreshold} disabled={savingThreshold || Number(thresholdInput) === threshold} className="ml-1 font-medium text-brand hover:underline disabled:text-gray-300 disabled:no-underline">{savingThreshold ? "Saving..." : "Save alert"}</button>
+        <span className="ml-auto text-xs text-gray-500">{lowStockProducts.length} product{lowStockProducts.length === 1 ? "" : "s"} need attention</span>
       </div>
 
-      {lowStockProducts.length > 0 && (
-        <div className="mb-6 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-4 py-3">
-          <strong>{lowStockProducts.length}</strong> product{lowStockProducts.length !== 1 ? "s are" : " is"} at or
-          below your low-stock threshold: {lowStockProducts.map((p) => p.name).join(", ")}
-        </div>
-      )}
+      {lowStockProducts.length > 0 && <div className="mb-5 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"><span>{lowStockProducts.length} product{lowStockProducts.length === 1 ? " is" : "s are"} at or below your low-stock threshold.</span><Link to="/purchases/new" className="font-semibold underline">Record a purchase</Link></div>}
+      {error && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>}
 
-      {error && (
-        <div className="mb-6 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <span>{error}</span>
-          {error.includes("business") && (
-            <Button variant="secondary" onClick={() => navigate("/onboarding")}>
-              Finish setup
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <input type="search" aria-label="Search products" placeholder="Search products or categories" value={search} onChange={(event) => setSearch(event.target.value)} className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm" />
+        <select aria-label="Filter products" value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm sm:min-w-48">
+          <option value="all">All products</option><option value="low">Low stock</option><option value="out">Out of stock</option><option value="unpriced">Selling price needed</option>
+        </select>
+      </div>
 
-      {loading ? (
-        <Loader label="Loading products..." />
-      ) : products.length === 0 && !error ? (
-        <div className="text-center py-16 text-gray-400">
-          <p>No products yet.</p>
-          <Link to="/products/new" className="text-brand hover:underline text-sm">
-            Add your first product
-          </Link>
-        </div>
+      {loading ? <Loader label="Loading products..." /> : products.length === 0 ? (
+        <div className="surface-card px-5 py-12 text-center"><h2 className="text-lg font-semibold">Your catalogue is ready for its first purchase</h2><p className="mx-auto mt-2 max-w-md text-sm text-gray-500">Record a purchase to create a product and add its opening stock.</p><Link to="/purchases/new" className="mt-5 inline-flex"><Button>Record your first purchase</Button></Link></div>
+      ) : visibleProducts.length === 0 ? (
+        <div className="surface-card px-5 py-12 text-center text-sm text-gray-500">No products match those filters.</div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+        <div className="surface-card overflow-hidden">
           <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-gray-500 text-left">
-              <tr>
-                <th className="px-4 py-3 font-medium">Name</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Stock</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map((p) => {
-                const isLow = p.quantity <= threshold;
-                return (
-                  <tr key={p._id} className="border-t border-gray-100">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {p.image ? (
-                          <img src={p.image} alt={p.name} className="h-8 w-8 rounded object-cover border border-gray-200" />
-                        ) : (
-                          <div className="h-8 w-8 rounded bg-gray-100 flex items-center justify-center text-gray-300 text-[9px]">
-                            —
-                          </div>
-                        )}
-                        <span>{p.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-gray-500">{p.category || "—"}</td>
-                    <td className="px-4 py-3">₦{Number(p.price).toLocaleString()}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-col items-start gap-1">
-                        <span className={isLow ? "text-danger font-medium" : ""}>{p.quantity}</span>
-                        {isLow && (
-                          <span className="text-[11px] leading-none whitespace-nowrap bg-red-100 text-danger px-2 py-1 rounded-full">
-                            Low stock
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <Link to={`/products/${p._id}/edit`} className="text-brand hover:underline mr-4">
-                        Edit
-                      </Link>
-                      <button onClick={() => handleDelete(p._id)} className="text-danger hover:underline">
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+            <table className="w-full text-sm">
+              <thead className="text-left"><tr><th className="px-4 py-3 font-medium">Product</th><th className="px-4 py-3 font-medium">Category</th><th className="px-4 py-3 font-medium">Selling price</th><th className="px-4 py-3 font-medium">On hand</th><th className="px-4 py-3 font-medium">Status</th><th className="px-4 py-3 font-medium"></th></tr></thead>
+              <tbody>
+                {visibleProducts.map((product) => {
+                  const needsPrice = product.price === null || product.price === undefined || !Number.isFinite(Number(product.price));
+                  const isLow = product.quantity <= threshold;
+                  const status = product.quantity <= 0 ? "Out of stock" : isLow ? "Low stock" : "In stock";
+                  return (
+                    <tr key={product._id} className="border-t border-gray-100">
+                      <td className="min-w-48 px-4 py-3"><div className="flex items-center gap-3">{product.image ? <img src={product.image} alt={product.name} className="h-10 w-10 rounded-md border border-gray-200 object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#E8EFF6] text-xs font-semibold text-brand" aria-hidden="true">{product.name?.slice(0, 1)?.toUpperCase() || "P"}</span>}<span className="font-medium text-gray-800">{product.name}</span></div></td>
+                      <td className="px-4 py-3 text-gray-600">{product.category || "—"}</td>
+                      <td className="px-4 py-3 text-gray-700">{needsPrice ? <span className="font-medium text-amber-800">Selling price needed</span> : `₦${Number(product.price).toLocaleString()}`}</td>
+                      <td className="px-4 py-3 font-medium text-gray-800">{product.quantity}</td>
+                      <td className="px-4 py-3"><span className={`inline-flex whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${product.quantity <= 0 ? "bg-red-50 text-danger" : isLow ? "bg-amber-50 text-amber-800" : "bg-[#E8EFF6] text-brand"}`}>{status}</span></td>
+                      <td className="px-4 py-3 text-right"><div className="flex justify-end gap-3 whitespace-nowrap"><Link to={`/purchases/new?productId=${product._id}`} className="font-medium text-brand hover:underline">Restock</Link><Link to={`/products/${product._id}/edit`} className="font-medium text-gray-600 hover:text-brand hover:underline">Edit</Link><button onClick={() => handleDelete(product._id)} className="text-danger hover:underline">Delete</button></div></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
