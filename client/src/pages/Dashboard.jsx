@@ -65,16 +65,16 @@ const Dashboard = () => {
       {!business && <div className="mb-6 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"><span>Set up your business details to finish configuring StoreWise.</span><Link to="/onboarding" className="font-semibold underline">Finish setup</Link></div>}
       {loadError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">{loadError}</div>}
 
-      <section className="grid gap-4 sm:grid-cols-2" aria-label="Sales summary">
-        <article className="surface-card p-5">
-          <p className="text-sm text-gray-500">Sales today</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-brand-navy">{money(todayTotal)}</p>
-          <p className="mt-1 text-sm text-gray-500">{todaySales.length} transaction{todaySales.length === 1 ? "" : "s"}</p>
+      <section className="dashboard-metric-grid grid grid-cols-2 gap-3 sm:gap-4" aria-label="Sales summary">
+        <article className="dashboard-metric-card dashboard-metric-card--highlight">
+          <p className="dashboard-metric-label">Sales today</p>
+          <p className="dashboard-metric-value">{money(todayTotal)}</p>
+          <p className="dashboard-metric-hint">{todaySales.length} transaction{todaySales.length === 1 ? "" : "s"}</p>
         </article>
-        <article className="surface-card p-5">
-          <p className="text-sm text-gray-500">Sales this month</p>
-          <p className="mt-3 text-3xl font-semibold tracking-tight text-brand-navy">{money(monthTotal)}</p>
-          <p className="mt-1 text-sm text-gray-500">From recorded sales this month</p>
+        <article className="dashboard-metric-card">
+          <p className="dashboard-metric-label">Sales this month</p>
+          <p className="dashboard-metric-value">{money(monthTotal)}</p>
+          <p className="dashboard-metric-hint">From recorded sales this month</p>
         </article>
       </section>
 

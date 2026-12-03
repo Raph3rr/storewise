@@ -6,6 +6,7 @@ import PasswordInput from "../components/common/PasswordInput.jsx";
 import Button from "../components/common/Button.jsx";
 import BrandLockup from "../components/common/BrandLockup.jsx";
 import illustration from "../assets/images/storewise-signup-illustration.webp";
+import mobileBackground from "../assets/images/storewise-signup-mobile-background.webp";
 
 const Register = () => {
   const { register } = useAuth();
@@ -34,7 +35,7 @@ const Register = () => {
   };
 
   return (
-    <div className="auth-page">
+    <div className="auth-page" style={{ "--auth-mobile-background": `url("${mobileBackground}")` }}>
       <section className="auth-story">
         <Link to="/" aria-label="StoreWise home"><BrandLockup slogan /></Link>
         <div className="auth-story-copy">

@@ -113,11 +113,14 @@ main .bg-white.border { box-shadow: 0 1px 2px rgb(31 58 95 / 4%); }
   .landing-title { font-size: clamp(1.8rem, 6.5vw, 2.45rem); line-height: 1.12; }
   .landing-description { margin-top: 11px; font-size: .94rem; }
   .landing-actions { gap: 9px; margin-top: 16px; }
-  .auth-page { min-height: 100dvh; display: block; }
+  .auth-page { min-height: 100dvh; display: block; position: relative; background-color: #E8EFF6; background-image: var(--auth-mobile-background); background-position: center top; background-size: cover; background-repeat: no-repeat; }
   .auth-story { display: none; }
   .auth-form-side { min-height: 100dvh; align-items: flex-start; padding: max(20px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); }
   .auth-card { max-width: 430px; margin: 0 auto; }
+  .auth-card { padding: 16px; border: 1px solid rgb(220 228 236 / 90%); border-radius: 12px; background: rgb(255 255 255 / 96%); box-shadow: 0 8px 24px rgb(31 58 95 / 8%); backdrop-filter: blur(4px); }
   .auth-mobile-brand { display: block; margin-bottom: 15px; }
+  .auth-form-fields label, .password-input-label { color: #263238; font-weight: 650; }
+  .auth-intro, .auth-switch { color: #4F5E6D; }
   .auth-intro { margin-bottom: 15px; }
   .auth-form-fields { gap: 8px; }
   .auth-form-fields > div, .password-input-field { gap: 3px; }
@@ -139,4 +142,241 @@ main .bg-white.border { box-shadow: 0 1px 2px rgb(31 58 95 / 4%); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.dashboard-metric-card { min-width: 0; padding: 16px; border: 1px solid var(--sw-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(31 58 95 / 5%); }
+.dashboard-metric-card--highlight { border-color: #D3E1EE; background: #E8EFF6; }
+.dashboard-metric-label { color: var(--sw-muted); font-size: .78rem; font-weight: 600; }
+.dashboard-metric-value { margin-top: 10px; color: var(--sw-navy); font-size: clamp(1rem, 4.7vw, 1.7rem); font-weight: 700; line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.dashboard-metric-hint { margin-top: 6px; color: var(--sw-muted); font-size: .72rem; line-height: 1.35; }
+
+.settings-theme-toggle { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid #DCE4EC; border-radius: 8px; background: #F0F4F8; }
+.settings-theme-option { min-width: 82px; padding: 7px 14px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #566574; font-size: .86rem; font-weight: 600; cursor: pointer; }
+.settings-theme-option[aria-pressed="true"] { border-color: #DCE4EC; background: #fff; color: #1F3A5F; box-shadow: 0 1px 2px rgb(31 58 95 / 8%); }
+.settings-theme-option:focus-visible { outline: 2px solid var(--sw-blue); outline-offset: 2px; }
+
+html[data-theme="dark"] .app-frame {
+  --sw-paper: #111A24;
+  --sw-ink: #E6EDF4;
+  --sw-muted: #A7B4C1;
+  --sw-line: #334354;
+  --sw-navy: #BBD5EA;
+  color-scheme: dark;
+  color: var(--sw-ink);
+  background: var(--sw-paper);
+}
+html[data-theme="dark"] .app-frame .app-content { color: var(--sw-ink); background: var(--sw-paper); }
+html[data-theme="dark"] .app-frame .app-sidebar { background: #142B40; }
+html[data-theme="dark"] .app-frame .surface-card,
+html[data-theme="dark"] .app-frame .bg-white { background-color: #182431; }
+html[data-theme="dark"] .app-frame .dashboard-metric-card { border-color: #344657; background-color: #182431; }
+html[data-theme="dark"] .app-frame .dashboard-metric-card--highlight { border-color: #3B5369; background-color: #202F3D; }
+html[data-theme="dark"] .app-frame .bg-gray-50,
+html[data-theme="dark"] .app-frame .bg-gray-100,
+html[data-theme="dark"] .app-frame .bg-gray-200,
+html[data-theme="dark"] .app-frame .bg-brand-light,
+html[data-theme="dark"] .app-frame [class~="bg-[#F7F9FC]"],
+html[data-theme="dark"] .app-frame [class~="bg-[#E8EFF6]"] { background-color: #202E3C; }
+html[data-theme="dark"] .app-frame .bg-amber-50,
+html[data-theme="dark"] .app-frame .bg-amber-100 { background-color: #342C1E; }
+html[data-theme="dark"] .app-frame .bg-red-50,
+html[data-theme="dark"] .app-frame .bg-red-100 { background-color: #392625; }
+html[data-theme="dark"] .app-frame .bg-green-50,
+html[data-theme="dark"] .app-frame .bg-green-100 { background-color: #20352D; }
+html[data-theme="dark"] .app-frame .text-ink,
+html[data-theme="dark"] .app-frame .text-gray-900,
+html[data-theme="dark"] .app-frame .text-gray-800,
+html[data-theme="dark"] .app-frame .text-gray-700 { color: #E6EDF4; }
+html[data-theme="dark"] .app-frame .text-gray-600,
+html[data-theme="dark"] .app-frame .text-gray-500,
+html[data-theme="dark"] .app-frame .text-gray-400,
+html[data-theme="dark"] .app-frame .text-gray-300,
+html[data-theme="dark"] .app-frame .text-slate-600,
+html[data-theme="dark"] .app-frame .text-slate-500,
+html[data-theme="dark"] .app-frame .text-slate-400,
+html[data-theme="dark"] .app-frame .section-label { color: #A7B4C1; }
+html[data-theme="dark"] .app-frame .text-brand,
+html[data-theme="dark"] .app-frame .text-brand-dark,
+html[data-theme="dark"] .app-frame .text-brand-navy { color: #A9D1EE; }
+html[data-theme="dark"] .app-frame .text-success { color: #83D1AA; }
+html[data-theme="dark"] .app-frame .text-danger { color: #F19A8E; }
+html[data-theme="dark"] .app-frame .text-amber-700,
+html[data-theme="dark"] .app-frame .text-amber-800,
+html[data-theme="dark"] .app-frame .text-amber-900 { color: #E8C173; }
+html[data-theme="dark"] .app-frame .border-gray-100,
+html[data-theme="dark"] .app-frame .border-gray-200,
+html[data-theme="dark"] .app-frame .border-gray-300,
+html[data-theme="dark"] .app-frame .divide-gray-100,
+html[data-theme="dark"] .app-frame .border-amber-200,
+html[data-theme="dark"] .app-frame .border-red-200,
+html[data-theme="dark"] .app-frame .border-green-200,
+html[data-theme="dark"] .app-frame .border-blue-100 { border-color: #334354; }
+html[data-theme="dark"] .app-frame main table thead { background: #202E3C; }
+html[data-theme="dark"] .app-frame main table th { color: #B7C4D0; }
+html[data-theme="dark"] .app-frame main input:not([type="checkbox"]),
+html[data-theme="dark"] .app-frame main select,
+html[data-theme="dark"] .app-frame main textarea,
+html[data-theme="dark"] .app-frame .password-input { border-color: #45596B; background-color: #131E29; color: #E6EDF4; }
+html[data-theme="dark"] .app-frame main select option { background: #182431; color: #E6EDF4; }
+html[data-theme="dark"] .app-frame .settings-theme-toggle { border-color: #344657; background: #101923; }
+html[data-theme="dark"] .app-frame .settings-theme-option { color: #B3C1CE; }
+html[data-theme="dark"] .app-frame .settings-theme-option[aria-pressed="true"] { border-color: #45596B; background: #30465A; color: #F1F6FA; box-shadow: none; }
+html[data-theme="dark"] .app-frame .dashboard-metric-card { box-shadow: 0 1px 3px rgb(0 0 0 / 18%); }
+
+
+/* Apply the saved dark appearance to the public and pre-workspace screens. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root {
+  background-color: #111A24;
+  color: #E6EDF4;
+}
+
+/* Landing and onboarding share a light page-surface utility class. */
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] {
+  background-color: #111A24;
+  color: #E6EDF4;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] [class~="bg-[#E8EFF6]"] {
+  background-color: #1A2A39;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .brand-lockup {
+  color: #A9D1EE;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .brand-slogan {
+  color: #B7C4D0;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-brand {
+  color: #91C3E5;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-brand-dark {
+  color: #DCEAF6;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-gray-600,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-gray-700 {
+  color: #B7C4D0;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-gray-300,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .text-gray-400 {
+  color: #8FA0B0;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .bg-gray-50,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .bg-white {
+  background-color: #182431;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .border-gray-200,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] .border-gray-300 {
+  border-color: #394D60;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] input:not([type="checkbox"]),
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] select,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] textarea {
+  border-color: #45596B;
+  background-color: #131E29;
+  color: #E6EDF4;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] input::placeholder,
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] textarea::placeholder {
+  color: #91A2B3;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] select option {
+  background-color: #182431;
+  color: #E6EDF4;
+}
+
+/* Keep the landing artwork visible, but tint its overlay and copy panel for dark mode. */
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > main > section.relative > div[aria-hidden="true"] {
+  background-image: linear-gradient(to top, rgb(17 26 36 / 96%), rgb(17 26 36 / 52%) 62%, transparent);
+}
+@media (min-width: 1024px) {
+  html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > main > section.relative > div[aria-hidden="true"] {
+    background-image: linear-gradient(to right, rgb(17 26 36 / 96%), rgb(17 26 36 / 76%) 62%, transparent);
+  }
+}
+@media (max-width: 1023px) {
+  html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] [class~="bg-white/90"] {
+    background-color: rgb(17 26 36 / 90%);
+    color: #E6EDF4;
+  }
+}
+
+/* Auth pages use the same stored preference on both desktop and mobile. */
+html[data-theme="dark"] .auth-page {
+  background-color: #111A24;
+  color: #E6EDF4;
+}
+html[data-theme="dark"] .auth-story,
+html[data-theme="dark"] .auth-form-side {
+  background-color: #172635;
+}
+html[data-theme="dark"] .auth-story .section-label,
+html[data-theme="dark"] .auth-story-title,
+html[data-theme="dark"] .auth-heading {
+  color: #DCEAF6;
+}
+html[data-theme="dark"] .auth-story-text,
+html[data-theme="dark"] .auth-intro,
+html[data-theme="dark"] .auth-switch {
+  color: #B7C4D0;
+}
+html[data-theme="dark"] .auth-page .brand-lockup {
+  color: #A9D1EE;
+}
+html[data-theme="dark"] .auth-page .brand-slogan {
+  color: #B7C4D0;
+}
+html[data-theme="dark"] .auth-form-fields label,
+html[data-theme="dark"] .password-input-label {
+  color: #D1DCE6;
+}
+html[data-theme="dark"] .auth-form-fields input:not([type="checkbox"]),
+html[data-theme="dark"] .password-input {
+  border-color: #45596B;
+  background-color: #111C27;
+  color: #E6EDF4;
+}
+html[data-theme="dark"] .auth-form-fields input::placeholder,
+html[data-theme="dark"] .password-input::placeholder {
+  color: #91A2B3;
+}
+html[data-theme="dark"] .auth-switch a {
+  color: #A9D1EE;
+}
+html[data-theme="dark"] .password-visibility-toggle {
+  color: #B7C4D0;
+}
+html[data-theme="dark"] .password-visibility-toggle:hover {
+  background-color: #26394B;
+  color: #E6EDF4;
+}
+html[data-theme="dark"] .auth-illustration {
+  filter: brightness(.82) saturate(.86);
+}
+@media (max-width: 800px) {
+  html[data-theme="dark"] .auth-page {
+    background-image: linear-gradient(rgb(13 20 29 / 44%), rgb(13 20 29 / 44%)), var(--auth-mobile-background);
+  }
+  html[data-theme="dark"] .auth-form-side {
+    background-color: transparent;
+  }
+  html[data-theme="dark"] .auth-card {
+    border-color: #394D60;
+    background-color: rgb(24 36 49 / 96%);
+    color: #E6EDF4;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+  }
+}
+
+/* Onboarding's illustrated rail and form card follow the saved theme too. */
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > aside {
+  background-color: #172635;
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > aside img {
+  filter: brightness(.84) saturate(.88);
+}
+html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > main > section.bg-white {
+  border-color: #394D60;
+  background-color: #182431;
 }

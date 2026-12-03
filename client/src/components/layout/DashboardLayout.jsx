@@ -40,19 +40,18 @@ const DashboardLayout = () => {
 
   return (
     <div className="app-frame flex w-full flex-col overflow-x-hidden md:flex-row">
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
+      <header className="sticky top-0 z-50 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
         <Link to="/dashboard" aria-label="StoreWise dashboard"><BrandLockup compact /></Link>
-        <button onClick={() => setSidebarOpen(true)} aria-label="Open menu" className="rounded-md p-2 text-gray-700 hover:bg-gray-100">
-          <MenuIcon />
+        <button onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Close menu" : "Open menu"} aria-expanded={sidebarOpen} aria-controls="mobile-navigation" className="rounded-md p-2 text-gray-700 hover:bg-gray-100">
+          <MenuIcon close={sidebarOpen} />
         </button>
       </header>
 
       {sidebarOpen && <button className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={closeSidebar} aria-label="Close navigation overlay" />}
 
-      <aside className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-5 transition-transform duration-200 md:static md:w-60 md:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="mb-9 flex items-center justify-between">
+      <aside id="mobile-navigation" className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-5 pt-20 transition-transform duration-200 md:static md:w-60 md:translate-x-0 md:pt-5 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="mb-9 hidden items-center justify-between md:flex">
           <Link to="/dashboard" onClick={closeSidebar} aria-label="StoreWise dashboard"><BrandLockup light slogan /></Link>
-          <button onClick={closeSidebar} aria-label="Close menu" className="rounded-md p-1 text-white/75 hover:bg-white/10 md:hidden"><MenuIcon close /></button>
         </div>
 
         <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-white/45">Workspace</p>
