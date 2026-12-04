@@ -78,27 +78,8 @@ const Dashboard = () => {
         </article>
       </section>
 
-      <section className="mt-6 grid gap-5 lg:grid-cols-[.85fr_1.15fr]">
-        <article className="surface-card p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div><p className="section-label">Stock attention</p><h2 className="mt-2 text-lg font-semibold">Products to check</h2></div>
-            <Link to="/products" className="text-sm font-medium text-brand hover:underline">View products</Link>
-          </div>
-          {lowStockProducts.length === 0 ? (
-            <p className="mt-6 rounded-md bg-[#F7F9FC] px-4 py-3 text-sm text-gray-600">No products are at or below your low-stock threshold.</p>
-          ) : (
-            <ul className="mt-4 divide-y divide-gray-100">
-              {lowStockProducts.slice(0, 5).map((product) => (
-                <li key={product._id} className="flex items-center justify-between gap-3 py-3">
-                  <div className="min-w-0"><p className="truncate text-sm font-medium text-gray-800">{product.name}</p><p className="text-xs text-gray-500">{product.quantity <= 0 ? "Out of stock" : `${product.quantity} left`}</p></div>
-                  <Link to={`/purchases/new?productId=${product._id}`} className="whitespace-nowrap text-sm font-medium text-brand hover:underline">Restock</Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </article>
-
-        <article className="surface-card overflow-hidden">
+      <section className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+        <article className="surface-card h-full overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
             <div><p className="section-label">Recent activity</p><h2 className="mt-1 text-lg font-semibold">Recent sales</h2></div>
             <Link to="/sales" className="text-sm font-medium text-brand hover:underline">View all</Link>
@@ -116,11 +97,32 @@ const Dashboard = () => {
             </ul>
           )}
         </article>
-      </section>
 
-      <section className="mt-6 flex flex-col gap-4 rounded-lg border border-brand/10 bg-[#E8EFF6] p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div><p className="section-label">Storefront</p><h2 className="mt-1 font-semibold">Share your products online</h2><p className="mt-1 max-w-xl text-sm text-gray-600">Storefront hosting is a paid feature. Manage your existing storefront or learn more in Storefront.</p></div>
-        <Link to="/storefront"><Button variant="secondary">{business?.storefrontEnabled ? "Manage storefront" : "View storefront"}</Button></Link>
+        <div className="grid gap-5 lg:grid-rows-2">
+          <article className="surface-card h-full p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div><p className="section-label">Stock attention</p><h2 className="mt-1 text-base font-semibold">Products to check</h2></div>
+              <Link to="/products" className="text-sm font-medium text-brand hover:underline">View products</Link>
+            </div>
+            {lowStockProducts.length === 0 ? (
+              <p className="mt-3 rounded-md bg-[#F7F9FC] px-3 py-2.5 text-sm text-gray-600">No products are at or below your low-stock threshold.</p>
+            ) : (
+              <ul className="mt-2 divide-y divide-gray-100">
+                {lowStockProducts.slice(0, 5).map((product) => (
+                  <li key={product._id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0"><p className="truncate text-sm font-medium text-gray-800">{product.name}</p><p className="text-xs text-gray-500">{product.quantity <= 0 ? "Out of stock" : `${product.quantity} left`}</p></div>
+                    <Link to={`/purchases/new?productId=${product._id}`} className="whitespace-nowrap text-sm font-medium text-brand hover:underline">Restock</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </article>
+
+          <article className="surface-card flex h-full flex-col justify-between gap-4 border-brand/10 bg-[#E8EFF6] p-4 sm:p-5">
+            <div><p className="section-label">Storefront</p><h2 className="mt-1 font-semibold">Share your products online</h2><p className="mt-1 text-sm text-gray-600">Storefront hosting is a paid feature. Manage your existing storefront or learn more in Storefront.</p></div>
+            <Link to="/storefront" className="self-start"><Button variant="secondary">{business?.storefrontEnabled ? "Manage storefront" : "View storefront"}</Button></Link>
+          </article>
+        </div>
       </section>
     </div>
   );

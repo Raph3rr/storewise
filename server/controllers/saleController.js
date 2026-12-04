@@ -3,6 +3,19 @@ import Product from "../models/Product.js";
 import Receipt from "../models/Receipt.js";
 import Invoice from "../models/Invoice.js";
 
+const saleForResponse = (sale) => {
+  const record = typeof sale.toObject === "function" ? sale.toObject() : sale;
+  return {
+    ...record,
+    items: (record.items || []).map((item) => {
+      const safeItem = { ...item };
+      delete safeItem.unitCostAtSale;
+      delete safeItem.costSubtotalAtSale;
+      return safeItem;
+    }),
+  };
+};
+
 const requireBusiness = (req, res) => {
   if (!req.user.businessId) {
     res.status(400).json({
@@ -104,6 +117,12 @@ export const createSale = async (req, res) => {
         price: salePrice,
         quantity,
         subtotal: salePrice * quantity,
+        unitCostAtSale: Number.isFinite(product.weightedAverageCost) && product.weightedAverageCost >= 0
+          ? product.weightedAverageCost
+          : null,
+        costSubtotalAtSale: Number.isFinite(product.weightedAverageCost) && product.weightedAverageCost >= 0
+          ? Number((product.weightedAverageCost * quantity).toFixed(2))
+          : null,
       });
     }
 
@@ -132,7 +151,7 @@ export const createSale = async (req, res) => {
     // Every sale automatically gets a receipt with a shareable public link.
     const receipt = await Receipt.create({ businessId, saleId: sale._id });
 
-    res.status(201).json({ success: true, sale, receipt });
+    res.status(201).json({ success: true, sale: saleForResponse(sale), receipt });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -145,7 +164,7 @@ export const getSales = async (req, res) => {
     if (!businessId) return;
 
     const sales = await Sale.find({ businessId }).sort({ createdAt: -1 });
-    res.json({ success: true, sales });
+    res.json({ success: true, sales: sales.map(saleForResponse) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -161,7 +180,7 @@ export const getSale = async (req, res) => {
     if (!sale) {
       return res.status(404).json({ success: false, message: "Sale not found" });
     }
-    res.json({ success: true, sale });
+    res.json({ success: true, sale: saleForResponse(sale) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getReceipts, getReceipt, getPublicReceipt } from "../controllers/receiptController.js";
+import { getReceipts, getReceipt, getPublicReceipt, revokeReceipt } from "../controllers/receiptController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = Router();
@@ -8,6 +8,7 @@ const router = Router();
 router.get("/public/:token", getPublicReceipt);
 
 router.get("/", protect, getReceipts);
+router.delete("/:id", protect, revokeReceipt);
 router.get("/:id", protect, getReceipt);
 
 export default router;

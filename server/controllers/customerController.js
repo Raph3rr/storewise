@@ -61,16 +61,25 @@ export const getCustomer = async (req, res) => {
     // Sales don't carry their own shareable link — a Receipt is a separate record
     // that points back at a sale. Look up each sale's receipt token so the customer's
     // history can link directly to the right receipt instead of a generic list.
-    const receipts = await Receipt.find({ saleId: { $in: sales.map((s) => s._id) } });
+    const receipts = await Receipt.find({ businessId, saleId: { $in: sales.map((s) => s._id) }, revokedAt: null });
     const tokenBySaleId = {};
     receipts.forEach((r) => {
       tokenBySaleId[r.saleId.toString()] = r.token;
     });
 
-    const salesWithReceiptToken = sales.map((s) => ({
-      ...s.toObject(),
-      receiptToken: tokenBySaleId[s._id.toString()] || null,
-    }));
+    const salesWithReceiptToken = sales.map((s) => {
+      const sale = s.toObject();
+      sale.items = (sale.items || []).map((item) => {
+        const safeItem = { ...item };
+        delete safeItem.unitCostAtSale;
+        delete safeItem.costSubtotalAtSale;
+        return safeItem;
+      });
+      return {
+        ...sale,
+        receiptToken: tokenBySaleId[s._id.toString()] || null,
+      };
+    });
 
     res.json({ success: true, customer, sales: salesWithReceiptToken, invoices });
   } catch (error) {

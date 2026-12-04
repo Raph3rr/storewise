@@ -81,7 +81,7 @@ main .bg-white.border { box-shadow: 0 1px 2px rgb(31 58 95 / 4%); }
 .landing-cta:focus-visible { outline: 2px solid var(--sw-blue); outline-offset: 2px; }
 
 .auth-page { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); background: #fff; }
-.auth-story { height: 100svh; min-height: 100svh; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 4vw, 48px); background: #E8EFF6; }
+.auth-story { height: 100svh; min-height: 100svh; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(24px, 4vw, 48px); border-right: 1px solid #DCE4EC; background: #E8EFF6; }
 .auth-story-copy { max-width: 500px; position: relative; z-index: 1; margin: 0; }
 .auth-story-title { max-width: 500px; margin: 8px 0 0; font-size: clamp(2.05rem, 3.2vw, 3.45rem); line-height: 1.08; letter-spacing: -.04em; font-weight: 650; color: var(--sw-navy); }
 .auth-story-text { max-width: 390px; margin-top: 12px; color: #566574; font-size: .95rem; }
@@ -307,9 +307,12 @@ html[data-theme="dark"] .auth-page {
   background-color: #111A24;
   color: #E6EDF4;
 }
-html[data-theme="dark"] .auth-story,
-html[data-theme="dark"] .auth-form-side {
+html[data-theme="dark"] .auth-story {
   background-color: #172635;
+  border-right-color: #394D60;
+}
+html[data-theme="dark"] .auth-form-side {
+  background-color: #111A24;
 }
 html[data-theme="dark"] .auth-story .section-label,
 html[data-theme="dark"] .auth-story-title,

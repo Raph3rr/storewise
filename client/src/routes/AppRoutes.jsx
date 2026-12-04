@@ -32,6 +32,8 @@ import Storefront from "../pages/Storefront.jsx";
 import PublicStorefront from "../pages/PublicStorefront.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import Maintenance from "../pages/Maintenance.jsx";
+import Expenses from "../pages/Expenses.jsx";
+import Analytics from "../pages/Analytics.jsx";
 
 const AppRoutes = () => {
   const maintenanceMode = import.meta.env.VITE_MAINTENANCE_MODE === "true";
@@ -55,6 +57,8 @@ const AppRoutes = () => {
         <Route path="/products/:id/edit" element={<ProductForm />} />
         <Route path="/purchases" element={<Purchases />} />
         <Route path="/purchases/new" element={<PurchaseForm />} />
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/analytics" element={<Analytics />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/customers/:id" element={<CustomerDetail />} />
         <Route path="/sales" element={<Sales />} />

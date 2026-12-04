@@ -67,12 +67,18 @@ const Products = () => {
         <Link to="/purchases/new"><Button>Record purchase</Button></Link>
       </div>
 
-      <div className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
-        <span className="text-gray-600">Alert me at</span>
-        <input aria-label="Low-stock alert threshold" type="number" min="0" value={thresholdInput} onChange={(event) => setThresholdInput(event.target.value)} className="w-20 rounded border border-gray-300 px-2 py-1 text-center" />
-        <span className="text-gray-600">units or fewer</span>
-        <button onClick={handleSaveThreshold} disabled={savingThreshold || Number(thresholdInput) === threshold} className="ml-1 font-medium text-brand hover:underline disabled:text-gray-300 disabled:no-underline">{savingThreshold ? "Saving..." : "Save alert"}</button>
-        <span className="ml-auto text-xs text-gray-500">{lowStockProducts.length} product{lowStockProducts.length === 1 ? "" : "s"} need attention</span>
+      <div className="mb-5 rounded-lg border border-gray-200 bg-white px-3 py-3 sm:px-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            <label htmlFor="low-stock-threshold" className="text-gray-600">Alert me at</label>
+            <input id="low-stock-threshold" type="number" min="0" value={thresholdInput} onChange={(event) => setThresholdInput(event.target.value)} className="w-16 rounded border border-gray-300 px-2 py-1 text-center" />
+            <span className="text-gray-600">units or fewer</span>
+          </div>
+          <button type="button" onClick={handleSaveThreshold} disabled={savingThreshold || Number(thresholdInput) === threshold} className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+            {savingThreshold ? "Saving..." : "Save alert"}
+          </button>
+          <span className="border-t border-gray-100 pt-2 text-xs text-gray-500 sm:ml-auto sm:border-0 sm:pt-0">{lowStockProducts.length} product{lowStockProducts.length === 1 ? "" : "s"} need attention</span>
+        </div>
       </div>
 
       {lowStockProducts.length > 0 && <div className="mb-5 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"><span>{lowStockProducts.length} product{lowStockProducts.length === 1 ? " is" : "s are"} at or below your low-stock threshold.</span><Link to="/purchases/new" className="font-semibold underline">Record a purchase</Link></div>}
@@ -106,7 +112,11 @@ const Products = () => {
                       <td className="px-4 py-3 text-gray-700">{needsPrice ? <span className="font-medium text-amber-800">Selling price needed</span> : `₦${Number(product.price).toLocaleString()}`}</td>
                       <td className="px-4 py-3 font-medium text-gray-800">{product.quantity}</td>
                       <td className="px-4 py-3"><span className={`inline-flex whitespace-nowrap rounded px-2 py-1 text-xs font-medium ${product.quantity <= 0 ? "bg-red-50 text-danger" : isLow ? "bg-amber-50 text-amber-800" : "bg-[#E8EFF6] text-brand"}`}>{status}</span></td>
-                      <td className="px-4 py-3 text-right"><div className="flex justify-end gap-3 whitespace-nowrap"><Link to={`/purchases/new?productId=${product._id}`} className="font-medium text-brand hover:underline">Restock</Link><Link to={`/products/${product._id}/edit`} className="font-medium text-gray-600 hover:text-brand hover:underline">Edit</Link><button onClick={() => handleDelete(product._id)} className="text-danger hover:underline">Delete</button></div></td>
+                      <td className="min-w-56 px-4 py-3"><div className="flex flex-wrap justify-end gap-2">
+                        <Link to={`/purchases/new?productId=${product._id}`} className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-300 bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand-dark transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Restock</Link>
+                        <Link to={`/products/${product._id}/edit`} className="inline-flex min-h-9 items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">Edit</Link>
+                        <button type="button" onClick={() => handleDelete(product._id)} className="inline-flex min-h-9 items-center justify-center rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Delete</button>
+                      </div></td>
                     </tr>
                   );
                 })}

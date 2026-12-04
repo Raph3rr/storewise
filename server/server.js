@@ -17,6 +17,8 @@ import purchaseRoutes from "./routes/purchaseRoutes.js";
 import receiptRoutes from "./routes/receiptRoutes.js";
 import invoiceRoutes from "./routes/invoiceRoutes.js";
 import storefrontRoutes from "./routes/storefrontRoutes.js";
+import expenseRoutes from "./routes/expenseRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
 
 const app = express();
 
@@ -48,6 +50,8 @@ app.use("/api/purchases", purchaseRoutes);
 app.use("/api/receipts", receiptRoutes);
 app.use("/api/invoices", invoiceRoutes);
 app.use("/api/storefront", storefrontRoutes);
+app.use("/api/expenses", expenseRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
 // Error handling
 app.use(notFound);

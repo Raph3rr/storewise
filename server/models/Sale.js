@@ -9,6 +9,8 @@ const SaleItemSchema = new mongoose.Schema(
     price: { type: Number, required: true }, // snapshot of the price at time of sale
     quantity: { type: Number, required: true, min: 1 },
     subtotal: { type: Number, required: true },
+    unitCostAtSale: { type: Number, min: 0, default: null, select: false },
+    costSubtotalAtSale: { type: Number, min: 0, default: null, select: false },
   },
   { _id: false }
 );

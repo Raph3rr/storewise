@@ -6,9 +6,12 @@ import BrandLockup from "../common/BrandLockup.jsx";
 const navItems = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/sales/new", label: "New Sale" },
+  { to: "/sales", label: "Sales" },
   { to: "/products", label: "Products" },
   { to: "/purchases", label: "Purchases" },
+  { to: "/expenses", label: "Expenses" },
   { to: "/customers", label: "Customers" },
+  { to: "/analytics", label: "Analytics" },
   { to: "/receipts", label: "Receipts" },
   { to: "/invoices", label: "Invoices" },
   { to: "/storefront", label: "Storefront" },
@@ -49,7 +52,7 @@ const DashboardLayout = () => {
 
       {sidebarOpen && <button className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={closeSidebar} aria-label="Close navigation overlay" />}
 
-      <aside id="mobile-navigation" className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col p-5 pt-20 transition-transform duration-200 md:static md:w-60 md:translate-x-0 md:pt-5 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside id="mobile-navigation" className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto p-5 pt-20 transition-transform duration-200 md:static md:w-60 md:translate-x-0 md:pt-5 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="mb-9 hidden items-center justify-between md:flex">
           <Link to="/dashboard" onClick={closeSidebar} aria-label="StoreWise dashboard"><BrandLockup light slogan /></Link>
         </div>
@@ -57,7 +60,9 @@ const DashboardLayout = () => {
         <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-white/45">Workspace</p>
         <nav className="flex flex-col gap-1" aria-label="Main navigation">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.to || (item.to === "/purchases" && location.pathname.startsWith("/purchases/"));
+            const isActive = location.pathname === item.to
+              || (item.to === "/purchases" && location.pathname.startsWith("/purchases/"))
+              || (item.to === "/sales" && location.pathname.startsWith("/sales/") && location.pathname !== "/sales/new");
             return (
               <Link key={item.to} to={item.to} onClick={closeSidebar}
                 aria-current={isActive ? "page" : undefined}

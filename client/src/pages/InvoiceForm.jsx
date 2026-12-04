@@ -6,7 +6,9 @@ import Button from "../components/common/Button.jsx";
 import Loader from "../components/common/Loader.jsx";
 
 const hasSellingPrice = (product) =>
-  typeof product.price === "number" && Number.isFinite(product.price) && product.price >= 0;
+  typeof product.price === "number" &&
+  Number.isFinite(product.price) &&
+  product.price >= 0;
 
 const InvoiceForm = () => {
   const navigate = useNavigate();
@@ -55,7 +57,13 @@ const InvoiceForm = () => {
     if (!product || !hasSellingPrice(product)) return;
     setCart((prev) => [
       ...prev,
-      { key: `${product._id}-${Date.now()}`, productId: product._id, name: product.name, price: product.price, quantity: Number(selectedQty) },
+      {
+        key: `${product._id}-${Date.now()}`,
+        productId: product._id,
+        name: product.name,
+        price: product.price,
+        quantity: Number(selectedQty),
+      },
     ]);
     setSelectedProductId("");
     setSelectedQty(1);
@@ -65,7 +73,13 @@ const InvoiceForm = () => {
     if (!customName || !customPrice || selectedQty < 1) return;
     setCart((prev) => [
       ...prev,
-      { key: `custom-${Date.now()}`, productId: null, name: customName, price: Number(customPrice), quantity: Number(selectedQty) },
+      {
+        key: `custom-${Date.now()}`,
+        productId: null,
+        name: customName,
+        price: Number(customPrice),
+        quantity: Number(selectedQty),
+      },
     ]);
     setCustomName("");
     setCustomPrice("");
@@ -100,11 +114,21 @@ const InvoiceForm = () => {
         customerPhone: customerPhone || undefined,
         dueDate,
         notes: notes || undefined,
-        items: cart.map(({ productId, name, price, quantity }) => ({ productId, name, price, quantity })),
+        items: cart.map(({ productId, name, price, quantity }) => ({
+          productId,
+          name,
+          price,
+          quantity,
+        })),
       });
-      navigate(`/invoice/${data.invoice.token}`);
+      navigate(`/invoice/${data.invoice.token}`, {
+        state: { from: "/invoices" },
+      });
     } catch (err) {
-      setError(err.response?.data?.message || "Something went wrong. Please try again.");
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -112,7 +136,9 @@ const InvoiceForm = () => {
 
   if (loadingProducts) return <Loader label="Loading..." />;
   const pricedProducts = products.filter(hasSellingPrice);
-  const hasUnpricedProducts = products.some((product) => !hasSellingPrice(product));
+  const hasUnpricedProducts = products.some(
+    (product) => !hasSellingPrice(product),
+  );
 
   return (
     <div className="p-6 max-w-xl">
@@ -127,7 +153,9 @@ const InvoiceForm = () => {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         {customers.length > 0 && (
           <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-gray-700">Select a saved customer (optional)</label>
+            <label className="text-sm font-medium text-gray-700">
+              Select a saved customer (optional)
+            </label>
             <select
               value={selectedCustomerId}
               onChange={(e) => {
@@ -144,7 +172,9 @@ const InvoiceForm = () => {
             >
               <option value="">Type a new customer below</option>
               {customers.map((c) => (
-                <option key={c._id} value={c._id}>{c.name}</option>
+                <option key={c._id} value={c._id}>
+                  {c.name}
+                </option>
               ))}
             </select>
           </div>
@@ -160,11 +190,26 @@ const InvoiceForm = () => {
             }}
             required
           />
-          <Input label="Due date" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+          <Input
+            label="Due date"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            required
+          />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Customer email (optional)" type="email" value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} />
-          <Input label="Customer phone (optional)" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+          <Input
+            label="Customer email (optional)"
+            type="email"
+            value={customerEmail}
+            onChange={(e) => setCustomerEmail(e.target.value)}
+          />
+          <Input
+            label="Customer phone (optional)"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+          />
         </div>
 
         <div className="border-t border-gray-200 pt-4 mt-2">
@@ -173,7 +218,9 @@ const InvoiceForm = () => {
           {pricedProducts.length > 0 && (
             <div className="flex flex-col sm:flex-row sm:items-end gap-3 mb-3">
               <div className="flex-1 flex flex-col gap-1">
-                <label className="text-xs text-gray-500">From your products</label>
+                <label className="text-xs text-gray-500">
+                  From your products
+                </label>
                 <select
                   value={selectedProductId}
                   onChange={(e) => setSelectedProductId(e.target.value)}
@@ -188,23 +235,50 @@ const InvoiceForm = () => {
                 </select>
               </div>
               <div className="w-full sm:w-20">
-                <Input label="Qty" type="number" min="1" value={selectedQty} onChange={(e) => setSelectedQty(e.target.value)} />
+                <Input
+                  label="Qty"
+                  type="number"
+                  min="1"
+                  value={selectedQty}
+                  onChange={(e) => setSelectedQty(e.target.value)}
+                />
               </div>
-              <Button type="button" variant="secondary" onClick={handleAddProduct}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleAddProduct}
+              >
                 Add
               </Button>
             </div>
           )}
 
-          {hasUnpricedProducts && <p className="mb-3 text-xs text-amber-800">Products without a selling price can’t be added to an invoice. Set their price in Products first.</p>}
+          {hasUnpricedProducts && (
+            <p className="mb-3 text-xs text-amber-800">
+              Products without a selling price can’t be added to an invoice. Set
+              their price in Products first.
+            </p>
+          )}
 
-          <p className="text-xs text-gray-400 mb-2">Or add a custom line item (e.g. a service):</p>
+          <p className="text-xs text-gray-400 mb-2">
+            Or add a custom line item (e.g. a service):
+          </p>
           <div className="flex flex-col sm:flex-row sm:items-end gap-3">
             <div className="flex-1">
-              <Input label="Description" value={customName} onChange={(e) => setCustomName(e.target.value)} />
+              <Input
+                label="Description"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+              />
             </div>
             <div className="w-full sm:w-28">
-              <Input label="Price (₦)" type="number" min="0" value={customPrice} onChange={(e) => setCustomPrice(e.target.value)} />
+              <Input
+                label="Price (₦)"
+                type="number"
+                min="0"
+                value={customPrice}
+                onChange={(e) => setCustomPrice(e.target.value)}
+              />
             </div>
             <Button type="button" variant="secondary" onClick={handleAddCustom}>
               Add
@@ -215,22 +289,33 @@ const InvoiceForm = () => {
         {cart.length > 0 && (
           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden mt-2">
             <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <tbody>
-                {cart.map((item) => (
-                  <tr key={item.key} className="border-t border-gray-100 first:border-0">
-                    <td className="px-4 py-2">{item.name}</td>
-                    <td className="px-4 py-2 text-gray-500">×{item.quantity}</td>
-                    <td className="px-4 py-2">₦{(item.price * item.quantity).toLocaleString()}</td>
-                    <td className="px-4 py-2 text-right">
-                      <button type="button" onClick={() => handleRemove(item.key)} className="text-danger hover:underline">
-                        Remove
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              <table className="w-full text-sm">
+                <tbody>
+                  {cart.map((item) => (
+                    <tr
+                      key={item.key}
+                      className="border-t border-gray-100 first:border-0"
+                    >
+                      <td className="px-4 py-2">{item.name}</td>
+                      <td className="px-4 py-2 text-gray-500">
+                        ×{item.quantity}
+                      </td>
+                      <td className="px-4 py-2">
+                        ₦{(item.price * item.quantity).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleRemove(item.key)}
+                          className="text-danger hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
             <div className="px-4 py-3 bg-gray-50 flex items-center justify-between font-semibold">
               <span>Total</span>
@@ -240,7 +325,9 @@ const InvoiceForm = () => {
         )}
 
         <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-gray-700">Notes (optional)</label>
+          <label className="text-sm font-medium text-gray-700">
+            Notes (optional)
+          </label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -254,7 +341,11 @@ const InvoiceForm = () => {
           <Button type="submit" disabled={submitting || cart.length === 0}>
             {submitting ? "Creating..." : "Create Invoice"}
           </Button>
-          <Button type="button" variant="secondary" onClick={() => navigate("/invoices")}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => navigate("/invoices")}
+          >
             Cancel
           </Button>
         </div>
