@@ -52,6 +52,11 @@ const DashboardLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const accountName =
+    user?.name?.trim() ||
+    user?.businessName?.trim() ||
+    user?.email ||
+    "Account";
   const closeSidebar = () => setSidebarOpen(false);
 
   const handleLogout = async () => {
@@ -126,17 +131,35 @@ const DashboardLayout = () => {
         </nav>
 
         <div className="mt-auto border-t border-white/10 pt-4">
-          {user && (
-            <p className="mb-2 truncate px-3 text-xs text-white/55">
-              {user.email}
-            </p>
-          )}
-          <button
-            onClick={handleLogout}
-            className="w-full rounded-md px-3 py-2 text-left text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+          <section
+            aria-label="Your account"
+            className="rounded-xl border border-white/15 bg-white/[0.06] p-4"
           >
-            Log out
-          </button>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[.12em] text-blue-200">
+              Your account
+            </p>
+            <p className="text-xs text-white/60">Signed in as</p>
+            <p
+              className="mt-0.5 truncate text-sm font-semibold text-white"
+              title={accountName}
+            >
+              {accountName}
+            </p>
+            {user?.email && user.email !== accountName && (
+              <p
+                className="mt-0.5 break-all text-xs text-white/55"
+                title={user.email}
+              >
+                {user.email}
+              </p>
+            )}
+            <button
+              onClick={handleLogout}
+              className="mt-3 w-full rounded-md border border-white/20 px-3 py-2 text-center text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Log out
+            </button>
+          </section>
         </div>
       </aside>
 
