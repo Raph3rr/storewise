@@ -10,7 +10,7 @@ export const createBusiness = async (req, res) => {
       return res.status(409).json({ success: false, message: "Business already set up for this account" });
     }
 
-    const { name, category, description, phone, email, address, city, state, footerMessage, logo, slogan } = req.body;
+    const { name, category, description, phone, whatsappNumber, email, address, city, state, footerMessage, logo, slogan } = req.body;
 
     if (!name) {
       return res.status(400).json({ success: false, message: "Business name is required" });
@@ -32,6 +32,7 @@ export const createBusiness = async (req, res) => {
       category,
       description,
       phone,
+      whatsappNumber,
       email,
       address,
       city,

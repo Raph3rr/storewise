@@ -36,6 +36,7 @@ const SettingsBusiness = () => {
           category: data.business.category || "",
           description: data.business.description || "",
           phone: data.business.phone || "",
+          whatsappNumber: data.business.whatsappNumber || "",
           email: data.business.email || "",
           address: data.business.address || "",
           city: data.business.city || "",
@@ -160,20 +161,36 @@ const SettingsBusiness = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            label="Phone"
+            label="Phone number"
             name="phone"
+            type="tel"
             value={form.phone}
             onChange={handleChange}
           />
-          <Input
-            label="Business email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-          />
+          <div>
+            <Input
+              label="WhatsApp number"
+              name="whatsappNumber"
+              type="tel"
+              value={form.whatsappNumber}
+              onChange={handleChange}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              Used for storefront orders. Enter the same number if you also use
+              it for calls.
+            </p>
+          </div>
+          <div className="sm:col-span-2">
+            <Input
+              label="Business email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+            />
+          </div>
         </div>
 
         <Input

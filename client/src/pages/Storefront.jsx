@@ -53,20 +53,30 @@ const Storefront = () => {
   if (error) return <div className="p-6 text-danger text-sm">{error}</div>;
 
   return (
-    <div className="p-6 max-w-lg">
-      <h1 className="text-xl font-semibold mb-1">Storefront</h1>
-      <p className="text-sm text-gray-500 mb-6">
-        A public page where customers can browse your products and contact you
-        directly to order — no login needed on their end.
-      </p>
+    <div className="mx-auto w-full max-w-4xl p-5 sm:p-8">
+      <header className="mb-7">
+        <p className="section-label">Online sales channel</p>
+        <h1 className="page-title mt-2">Storefront</h1>
+        <p className="page-subtitle max-w-2xl">
+          Manage the public page where customers can browse your products and
+          contact you to order.
+        </p>
+      </header>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-5 mb-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="font-medium text-gray-900">
-              Storefront is {business.storefrontEnabled ? "live" : "off"}
-            </p>
-            <p className="text-sm text-gray-500 mt-1">
+      <section className="surface-card p-5 sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="text-base font-semibold text-gray-900">
+                Storefront status
+              </h2>
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${business.storefrontEnabled ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-600"}`}
+              >
+                {business.storefrontEnabled ? "Live" : "Off"}
+              </span>
+            </div>
+            <p className="mt-2 text-sm text-gray-500">
               {business.storefrontEnabled
                 ? "Anyone with your link can view your products."
                 : "Turn this on to make your storefront publicly visible."}
@@ -76,6 +86,7 @@ const Storefront = () => {
             variant={business.storefrontEnabled ? "secondary" : "primary"}
             onClick={handleToggle}
             disabled={toggling}
+            className="w-full shrink-0 whitespace-nowrap sm:w-auto"
           >
             {toggling
               ? "Saving..."
@@ -84,31 +95,42 @@ const Storefront = () => {
                 : "Turn on"}
           </Button>
         </div>
-      </div>
+      </section>
 
       {business.storefrontEnabled && (
-        <div className="bg-brand-light border border-brand/30 rounded-md p-4">
-          <p className="text-sm text-brand-navy mb-2">Your storefront link:</p>
-          <div className="flex items-center gap-2">
+        <section className="surface-card mt-5 p-5 sm:p-6">
+          <h2 className="text-base font-semibold text-gray-900">
+            Share your storefront
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Send this link to customers so they can browse your available
+            products.
+          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <input
               readOnly
               value={storeUrl}
-              className="flex-1 text-sm bg-white border border-brand/30 rounded px-2 py-1.5 text-gray-600"
+              aria-label="Your public storefront link"
+              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-700"
               onFocus={(e) => e.target.select()}
             />
-            <Button type="button" onClick={handleCopy}>
-              {copied ? "Copied!" : "Copy"}
+            <Button
+              type="button"
+              onClick={handleCopy}
+              className="w-full whitespace-nowrap sm:w-auto"
+            >
+              {copied ? "Copied!" : "Copy link"}
             </Button>
           </div>
           <a
             href={storeUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-3 inline-flex min-h-10 items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-auto"
           >
             Open storefront
           </a>
-        </div>
+        </section>
       )}
     </div>
   );

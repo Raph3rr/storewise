@@ -7,6 +7,10 @@ import Loader from "../components/common/Loader.jsx";
 const SettingsReceipts = () => {
   const [footerMessage, setFooterMessage] = useState("");
   const [showLogo, setShowLogo] = useState(true);
+  const [showSlogan, setShowSlogan] = useState(true);
+  const [showPhone, setShowPhone] = useState(true);
+  const [showEmail, setShowEmail] = useState(true);
+  const [showAddress, setShowAddress] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -18,6 +22,10 @@ const SettingsReceipts = () => {
         const { data } = await api.get("/business");
         setFooterMessage(data.business.receiptSettings?.footerMessage || "");
         setShowLogo(data.business.receiptSettings?.showLogo ?? true);
+        setShowSlogan(data.business.receiptSettings?.showSlogan ?? true);
+        setShowPhone(data.business.receiptSettings?.showPhone ?? true);
+        setShowEmail(data.business.receiptSettings?.showEmail ?? true);
+        setShowAddress(data.business.receiptSettings?.showAddress ?? true);
       } catch (err) {
         setError(
           err.response?.data?.message || "Could not load receipt settings",
@@ -36,7 +44,14 @@ const SettingsReceipts = () => {
     setSubmitting(true);
     try {
       await api.put("/business", {
-        receiptSettings: { footerMessage, showLogo },
+        receiptSettings: {
+          footerMessage,
+          showLogo,
+          showSlogan,
+          showPhone,
+          showEmail,
+          showAddress,
+        },
       });
       setSuccess("Receipt settings updated");
     } catch (err) {
@@ -58,7 +73,7 @@ const SettingsReceipts = () => {
       </Link>
       <h1 className="text-xl font-semibold mt-3 mb-1">Receipt Branding</h1>
       <p className="text-sm text-gray-500 mb-6">
-        This appears at the bottom of every receipt and invoice you share.
+        Choose which business details appear on receipts and invoices you share.
       </p>
 
       {error && (
@@ -86,14 +101,53 @@ const SettingsReceipts = () => {
           />
         </div>
 
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={showLogo}
-            onChange={(e) => setShowLogo(e.target.checked)}
-          />
-          Show my business logo on receipts (once logo upload is available)
-        </label>
+        <fieldset className="rounded-lg border border-gray-200 bg-white p-4">
+          <legend className="px-1 text-sm font-semibold text-gray-800">
+            Business details to show
+          </legend>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={showLogo}
+                onChange={(e) => setShowLogo(e.target.checked)}
+              />
+              Business logo
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={showSlogan}
+                onChange={(e) => setShowSlogan(e.target.checked)}
+              />
+              Business slogan
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={showPhone}
+                onChange={(e) => setShowPhone(e.target.checked)}
+              />
+              Phone number
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={showEmail}
+                onChange={(e) => setShowEmail(e.target.checked)}
+              />
+              Email address
+            </label>
+            <label className="flex items-center gap-2 text-sm text-gray-700">
+              <input
+                type="checkbox"
+                checked={showAddress}
+                onChange={(e) => setShowAddress(e.target.checked)}
+              />
+              Business address
+            </label>
+          </div>
+        </fieldset>
 
         <Button type="submit" disabled={submitting} className="mt-2">
           {submitting ? "Saving..." : "Save changes"}

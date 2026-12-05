@@ -40,6 +40,10 @@ const BusinessSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    whatsappNumber: {
+      type: String,
+      trim: true,
+    },
     email: {
       type: String,
       trim: true,
@@ -60,6 +64,10 @@ const BusinessSchema = new mongoose.Schema(
     receiptSettings: {
       footerMessage: { type: String, default: "" },
       showLogo: { type: Boolean, default: true },
+      showSlogan: { type: Boolean, default: true },
+      showPhone: { type: Boolean, default: true },
+      showEmail: { type: Boolean, default: true },
+      showAddress: { type: Boolean, default: true },
     },
     lowStockThreshold: {
       type: Number,

@@ -216,10 +216,17 @@ const InvoiceDetail = () => {
               borderColor: "#EED79B",
             };
   const invoiceNo = `INV-${(data.token || token).slice(0, 8).toUpperCase()}`;
-  const businessLocation = [business.address, business.city, business.state]
-    .filter(Boolean)
-    .join(", ");
-  const businessContact = [business.phone, business.email]
+  const receiptSettings = business.receiptSettings || {};
+  const businessLocation =
+    receiptSettings.showAddress === false
+      ? ""
+      : [business.address, business.city, business.state]
+          .filter(Boolean)
+          .join(", ");
+  const businessContact = [
+    receiptSettings.showPhone === false ? null : business.phone,
+    receiptSettings.showEmail === false ? null : business.email,
+  ]
     .filter(Boolean)
     .join(" · ");
   const issueDate = new Date(createdAt);
@@ -271,17 +278,18 @@ const InvoiceDetail = () => {
         >
           <header className="grid sm:grid-cols-[1.05fr_.95fr]">
             <section className="flex items-start gap-4 px-6 py-7 sm:px-8 sm:py-9">
-              {business.logo ? (
-                <img
-                  src={business.logo}
-                  alt={`${business.name} logo`}
-                  className="h-16 w-16 shrink-0 rounded-md object-contain"
-                />
-              ) : (
-                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-md bg-[#E8EFF6] text-center text-2xl font-bold leading-none text-[#1F3A5F]">
-                  {business.name?.charAt(0)?.toUpperCase() || "B"}
-                </div>
-              )}
+              {receiptSettings.showLogo !== false &&
+                (business.logo ? (
+                  <img
+                    src={business.logo}
+                    alt={`${business.name} logo`}
+                    className="h-16 w-16 shrink-0 rounded-md object-contain"
+                  />
+                ) : (
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-md bg-[#E8EFF6] text-center text-2xl font-bold leading-none text-[#1F3A5F]">
+                    {business.name?.charAt(0)?.toUpperCase() || "B"}
+                  </div>
+                ))}
               <div className="min-w-0 pt-1">
                 <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#2B6F9F]">
                   Business
@@ -289,7 +297,7 @@ const InvoiceDetail = () => {
                 <h2 className="mt-1 break-words text-xl font-semibold tracking-tight text-[#1F2937]">
                   {business.name}
                 </h2>
-                {business.slogan && (
+                {receiptSettings.showSlogan !== false && business.slogan && (
                   <p className="mt-1 text-xs leading-5 text-[#65717A]">
                     {business.slogan}
                   </p>

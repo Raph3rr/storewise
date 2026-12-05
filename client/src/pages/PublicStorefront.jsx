@@ -2,155 +2,525 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../services/api.js";
 import Loader from "../components/common/Loader.jsx";
-
-// Change this path to wherever you place your storefront background image
 import storefrontBackground from "../assets/images/storefront.png";
+
+const siteTitle = "StoreWise — Run sales. Track stock. Know your numbers.";
+const formatMoney = (value) => `₦${Number(value || 0).toLocaleString("en-NG")}`;
 
 const PublicStorefront = () => {
   const { slug } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  const theme = {
+    page: "text-[#263238]",
+    header: "border-[#DCE4EC] bg-white",
+    surface: "border-[#DCE4EC] bg-white",
+    muted: "text-[#65717A]",
+    input:
+      "border-[#DCE4EC] bg-white text-[#263238] placeholder:text-[#8A98A6]",
+    image: "bg-[#F0F4F8] text-[#65717A]",
+    secondary: "border-[#C8D8E7] text-[#1F3A5F] hover:bg-[#E8EFF6]",
+    divider: "border-[#DCE4EC]",
+  };
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    setData(null);
+    setSearch("");
+    setCart([]);
+    setCartOpen(false);
+
     const load = async () => {
       try {
-        const { data } = await api.get(`/storefront/${slug}`);
-        setData(data);
+        const { data: response } = await api.get(`/storefront/${slug}`);
+        if (active) setData(response);
       } catch (err) {
-        setError(
-          err.response?.data?.message || "This storefront could not be found",
-        );
+        if (active)
+          setError(
+            err.response?.data?.message || "This storefront could not be found",
+          );
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     load();
+    return () => {
+      active = false;
+    };
   }, [slug]);
 
-  if (loading) return <Loader label="Loading storefront..." />;
+  useEffect(() => {
+    if (!data?.business?.name) return undefined;
+    document.title = `${data.business.name} | ${siteTitle}`;
+    return () => {
+      document.title = siteTitle;
+    };
+  }, [data?.business?.name]);
 
-  if (error) {
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500 text-sm p-6 text-center">
-        {error}
+      <div
+        className={`min-h-screen ${theme.page}`}
+        style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+      >
+        <Loader label="Loading storefront..." />
       </div>
     );
   }
 
-  const { business, products } = data;
+  if (error) {
+    return (
+      <main
+        className={`flex min-h-screen items-center justify-center px-6 text-center ${theme.page}`}
+        style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+      >
+        <div
+          className={`w-full max-w-md rounded-lg border p-8 ${theme.surface}`}
+        >
+          <p className="text-lg font-semibold">Storefront unavailable</p>
+          <p className={`mt-2 text-sm ${theme.muted}`}>{error}</p>
+        </div>
+      </main>
+    );
+  }
 
-  const contactHref = business.phone
-    ? `https://wa.me/${business.phone.replace(/[^0-9]/g, "")}`
-    : business.email
-      ? `mailto:${business.email}`
-      : null;
+  const { business, products = [] } = data;
+  const availableProducts = products.filter(
+    (product) =>
+      Number(product.quantity) > 0 &&
+      product.price !== null &&
+      product.price !== undefined &&
+      product.price !== "" &&
+      Number.isFinite(Number(product.price)) &&
+      Number(product.price) >= 0,
+  );
+  const filteredProducts = availableProducts.filter((product) => {
+    const query = search.trim().toLowerCase();
+    return (
+      !query ||
+      `${product.name} ${product.category || ""}`.toLowerCase().includes(query)
+    );
+  });
+  const cartItems = cart
+    .map((line) => {
+      const product = availableProducts.find(
+        (item) => item._id === line.productId,
+      );
+      return product ? { product, quantity: line.quantity } : null;
+    })
+    .filter(Boolean);
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
+  const cartTotal = cartItems.reduce(
+    (total, item) => total + Number(item.product.price) * item.quantity,
+    0,
+  );
+  const whatsappNumber = String(business.whatsappNumber || "").replace(
+    /[^0-9]/g,
+    "",
+  );
+  const orderMessage = [
+    `Hello ${business.name || ""}, I would like to place an order:`,
+    "",
+    ...cartItems.map(
+      ({ product, quantity }) =>
+        `${product.name} × ${quantity} — ${formatMoney(product.price)} each (${formatMoney(Number(product.price) * quantity)})`,
+    ),
+    "",
+    `Listed total: ${formatMoney(cartTotal)}`,
+    "Please confirm availability, the final amount, and payment details.",
+  ].join("\n");
+  const whatsappUrl =
+    whatsappNumber && cartItems.length
+      ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(orderMessage)}`
+      : "";
+
+  const addToCart = (product) => {
+    setCart((current) => {
+      const existing = current.find((item) => item.productId === product._id);
+      if (!existing)
+        return [...current, { productId: product._id, quantity: 1 }];
+      if (existing.quantity >= Number(product.quantity)) return current;
+      return current.map((item) =>
+        item.productId === product._id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item,
+      );
+    });
+  };
+
+  const changeQuantity = (product, change) => {
+    setCart((current) =>
+      current
+        .map((item) => {
+          if (item.productId !== product._id) return item;
+          return {
+            ...item,
+            quantity: Math.min(
+              Number(product.quantity),
+              item.quantity + change,
+            ),
+          };
+        })
+        .filter((item) => item.quantity > 0),
+    );
+  };
+
+  const removeFromCart = (productId) => {
+    setCart((current) =>
+      current.filter((item) => item.productId !== productId),
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-[#F7F9FC]">
-      {/* Storefront Hero */}
-      <div
-        className="relative bg-cover bg-center bg-no-repeat text-white px-6 py-12 text-center overflow-hidden"
-        style={{
-          backgroundImage: `url(${storefrontBackground})`,
-        }}
-      >
-        {/* Dark overlay for readability */}
-        <div className="absolute inset-0 bg-black/35" />
+    <div
+      className={`min-h-screen ${theme.page}`}
+      style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+    >
+      <header className={`sticky top-0 z-30 border-b ${theme.header}`}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
+            {business.logo ? (
+              <img
+                src={business.logo}
+                alt={`${business.name} logo`}
+                className="h-11 w-11 shrink-0 rounded-md border border-black/5 object-cover"
+              />
+            ) : (
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[#2B6F9F] text-lg font-semibold text-white">
+                {business.name?.charAt(0)?.toUpperCase() || "S"}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-base font-semibold tracking-tight">
+                {business.name}
+              </p>
+              <p className={`truncate text-xs ${theme.muted}`}>
+                {business.slogan || business.category || "Storefront"}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${theme.secondary}`}
+            aria-label={`Open cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
+          >
+            <span>Cart</span>
+            <span className="grid h-6 min-w-6 place-items-center rounded bg-[#2B6F9F] px-1.5 text-xs font-bold text-white">
+              {cartCount}
+            </span>
+          </button>
+        </div>
+      </header>
 
-        {/* Hero content */}
-        <div className="relative z-10">
-          {business.logo ? (
-            <img
-              src={business.logo}
-              alt={business.name}
-              className="h-20 w-20 rounded-full object-cover mx-auto mb-3 border-4 border-white/30"
-            />
+      <main className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+        <section
+          className="relative isolate mb-7 overflow-hidden rounded-xl border border-[#DCE4EC] bg-cover bg-center bg-no-repeat sm:mb-8"
+          style={{ backgroundImage: `url(${storefrontBackground})` }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/10"
+          />
+          <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2B6F9F]">
+              {business.category || "Shop"}
+            </p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#1F3A5F] sm:text-3xl">
+              Browse products
+            </h1>
+            {business.description && (
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#52606D]">
+                {business.description}
+              </p>
+            )}
+            {(business.city || business.state) && (
+              <p className="mt-3 text-xs text-[#65717A]">
+                {[business.city, business.state].filter(Boolean).join(", ")}
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section aria-labelledby="products-heading">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 id="products-heading" className="text-lg font-semibold">
+                Products
+              </h2>
+              <p className={`mt-1 text-sm ${theme.muted}`}>
+                {availableProducts.length}{" "}
+                {availableProducts.length === 1 ? "item" : "items"} available
+              </p>
+            </div>
+            {availableProducts.length > 0 && (
+              <label className="block w-full sm:max-w-xs">
+                <span className="sr-only">Search products</span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search products"
+                  className={`w-full rounded-md border px-3 py-2.5 text-sm outline-none focus:border-[#2B6F9F] focus:ring-2 focus:ring-[#2B6F9F]/20 ${theme.input}`}
+                />
+              </label>
+            )}
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div
+              className={`rounded-lg border px-6 py-14 text-center ${theme.surface}`}
+            >
+              <p className="font-medium">
+                {availableProducts.length
+                  ? "No matching products"
+                  : "No products available right now"}
+              </p>
+              <p className={`mt-2 text-sm ${theme.muted}`}>
+                {availableProducts.length
+                  ? "Try a different search."
+                  : "Please check back later or contact the business."}
+              </p>
+            </div>
           ) : (
-            <div className="h-20 w-20 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-3 text-3xl font-bold">
-              {business.name?.charAt(0)?.toUpperCase() || "?"}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+              {filteredProducts.map((product) => {
+                const cartLine = cart.find(
+                  (item) => item.productId === product._id,
+                );
+                const atStockLimit =
+                  cartLine && cartLine.quantity >= Number(product.quantity);
+                return (
+                  <article
+                    key={product._id}
+                    className={`overflow-hidden rounded-lg border ${theme.surface}`}
+                  >
+                    <div
+                      className={`aspect-square overflow-hidden ${theme.image}`}
+                    >
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <div className="grid h-full place-items-center text-xs">
+                          Image unavailable
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex min-h-[150px] flex-col p-3 sm:p-4">
+                      {product.category && (
+                        <p
+                          className={`mb-1 truncate text-[11px] ${theme.muted}`}
+                        >
+                          {product.category}
+                        </p>
+                      )}
+                      <h3 className="min-h-10 break-words text-sm font-medium leading-5 sm:text-base">
+                        {product.name}
+                      </h3>
+                      <p className="mt-1 text-sm font-semibold text-[#2B6F9F] sm:text-base">
+                        {formatMoney(product.price)}
+                      </p>
+                      {cartLine && (
+                        <p className={`mt-1 text-xs ${theme.muted}`}>
+                          In cart: {cartLine.quantity}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => addToCart(product)}
+                        disabled={Boolean(atStockLimit)}
+                        className="mt-auto w-full rounded-md bg-[#2B6F9F] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#245D86] disabled:cursor-not-allowed disabled:bg-[#8799A8] sm:mt-3 sm:text-sm"
+                      >
+                        {atStockLimit ? "At limit" : "Add to cart"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
+        </section>
+      </main>
 
-          <h1 className="text-2xl font-bold">{business.name}</h1>
+      <footer
+        className={`border-t px-4 py-5 text-center text-xs ${theme.muted} ${theme.divider}`}
+      >
+        {business.name} · Powered by StoreWise
+      </footer>
 
-          {business.slogan && (
-            <p className="text-white/90 text-sm font-medium mt-1">
-              {business.slogan}
-            </p>
-          )}
-
-          {business.description && (
-            <p className="text-white/75 text-sm mt-3 max-w-md mx-auto">
-              {business.description}
-            </p>
-          )}
-
-          {(business.city || business.state) && (
-            <p className="text-white/60 text-xs mt-3">
-              {business.city}
-              {business.city && business.state ? ", " : ""}
-              {business.state}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Products */}
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        {products.length === 0 ? (
-          <p className="text-center text-gray-400 text-sm">
-            No products listed yet.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {products.map((p) => (
-              <div
-                key={p._id}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden"
-              >
-                <div className="aspect-square bg-gray-100 flex items-center justify-center text-gray-300 text-xs">
-                  {p.image ? (
-                    <img
-                      src={p.image}
-                      alt={p.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    "No image"
-                  )}
-                </div>
-
-                <div className="p-3">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {p.name}
-                  </p>
-
-                  <p className="text-sm text-brand font-semibold mt-1">
-                    ₦{Number(p.price).toLocaleString()}
-                  </p>
-
-                  {p.quantity < 1 && (
-                    <p className="text-xs text-danger mt-1">Out of stock</p>
-                  )}
-                </div>
+      {cartOpen && (
+        <div className="fixed inset-0 z-50">
+          <button
+            type="button"
+            className="absolute inset-0 h-full w-full bg-black/50"
+            onClick={() => setCartOpen(false)}
+            aria-label="Close cart"
+          />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cart-title"
+            className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l ${theme.surface}`}
+          >
+            <div
+              className={`flex items-center justify-between border-b px-5 py-4 ${theme.divider}`}
+            >
+              <div>
+                <h2 id="cart-title" className="text-lg font-semibold">
+                  Your cart
+                </h2>
+                <p className={`mt-0.5 text-xs ${theme.muted}`}>
+                  {cartCount} {cartCount === 1 ? "item" : "items"}
+                </p>
               </div>
-            ))}
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                onClick={() => setCartOpen(false)}
+                className={`rounded-md border px-3 py-2 text-sm font-medium ${theme.secondary}`}
+              >
+                Close
+              </button>
+            </div>
 
-      {/* Contact Button */}
-      {contactHref && (
-        <a
-          href={contactHref}
-          target="_blank"
-          rel="noreferrer"
-          className="fixed bottom-5 right-5 bg-success text-white rounded-full px-5 py-3 shadow-lg text-sm font-medium hover:opacity-90"
-        >
-          Contact to Order
-        </a>
+            {cartItems.length === 0 ? (
+              <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+                <p className="font-medium">Your cart is empty</p>
+                <p className={`mt-2 text-sm ${theme.muted}`}>
+                  Add products to prepare an order for WhatsApp.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCartOpen(false)}
+                  className="mt-5 rounded-md bg-[#2B6F9F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#245D86]"
+                >
+                  Continue shopping
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                  {cartItems.map(({ product, quantity }) => (
+                    <article
+                      key={product._id}
+                      className={`flex gap-3 border-b pb-4 ${theme.divider}`}
+                    >
+                      <div
+                        className={`h-20 w-20 shrink-0 overflow-hidden rounded-md ${theme.image}`}
+                      >
+                        {product.image ? (
+                          <img
+                            src={product.image}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="grid h-full place-items-center text-[10px]">
+                            No image
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="break-words text-sm font-medium">
+                          {product.name}
+                        </h3>
+                        <p
+                          className={`mt-1 text-sm font-semibold text-[#2B6F9F]`}
+                        >
+                          {formatMoney(product.price)}
+                        </p>
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <div
+                            className={`inline-flex items-center rounded-md border ${theme.divider}`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => changeQuantity(product, -1)}
+                              aria-label={`Remove one ${product.name}`}
+                              className={`h-8 w-8 text-base ${theme.muted}`}
+                            >
+                              −
+                            </button>
+                            <span className="min-w-8 text-center text-sm tabular-nums">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => changeQuantity(product, 1)}
+                              disabled={quantity >= Number(product.quantity)}
+                              aria-label={`Add one ${product.name}`}
+                              className="h-8 w-8 text-base text-[#2B6F9F] disabled:opacity-40"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(product._id)}
+                            className="text-xs font-medium text-[#2B6F9F] hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div className={`border-t px-5 py-4 ${theme.divider}`}>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-medium">Listed total</span>
+                    <span className="text-lg font-bold tabular-nums">
+                      {formatMoney(cartTotal)}
+                    </span>
+                  </div>
+                  <p className={`mt-2 text-xs leading-5 ${theme.muted}`}>
+                    WhatsApp will open with your items and listed prices. The
+                    seller must confirm availability, the final amount, and
+                    payment with you. No payment or sale is recorded here.
+                  </p>
+                  {whatsappUrl ? (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setCartOpen(false)}
+                      className="mt-4 flex min-h-11 w-full items-center justify-center rounded-md bg-[#2B6F9F] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#245D86]"
+                    >
+                      Place order on WhatsApp
+                    </a>
+                  ) : (
+                    <div className="mt-4">
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full cursor-not-allowed rounded-md bg-[#8799A8] px-4 py-2.5 text-sm font-semibold text-white"
+                      >
+                        WhatsApp number unavailable
+                      </button>
+                      <p className={`mt-2 text-xs ${theme.muted}`}>
+                        This business has not added a WhatsApp number for
+                        orders.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
       )}
     </div>
   );

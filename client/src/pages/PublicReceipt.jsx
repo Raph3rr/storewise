@@ -151,12 +151,19 @@ const PublicReceipt = () => {
     );
 
   const { business, sale } = data;
+  const receiptSettings = business.receiptSettings || {};
   const receiptNo = `REC-${token.slice(0, 8).toUpperCase()}`;
   const saleDate = new Date(sale.createdAt);
-  const businessLocation = [business.address, business.city, business.state]
-    .filter(Boolean)
-    .join(", ");
-  const businessContact = [business.phone, business.email]
+  const businessLocation =
+    receiptSettings.showAddress === false
+      ? ""
+      : [business.address, business.city, business.state]
+          .filter(Boolean)
+          .join(", ");
+  const businessContact = [
+    receiptSettings.showPhone === false ? null : business.phone,
+    receiptSettings.showEmail === false ? null : business.email,
+  ]
     .filter(Boolean)
     .join(" · ");
 
@@ -200,17 +207,18 @@ const PublicReceipt = () => {
           <header className="grid sm:grid-cols-[1.12fr_.88fr]">
             <section className="overflow-hidden bg-[#1F3A5F] px-6 py-7 text-white sm:px-8 sm:py-9">
               <div className="flex items-start gap-4">
-                {business.logo ? (
-                  <img
-                    src={business.logo}
-                    alt={`${business.name} logo`}
-                    className="h-16 w-16 shrink-0 rounded-md object-contain"
-                  />
-                ) : (
-                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-md border border-white/30 bg-white/10 text-center text-2xl font-bold leading-none">
-                    {business.name?.charAt(0)?.toUpperCase() || "B"}
-                  </div>
-                )}
+                {receiptSettings.showLogo !== false &&
+                  (business.logo ? (
+                    <img
+                      src={business.logo}
+                      alt={`${business.name} logo`}
+                      className="h-16 w-16 shrink-0 rounded-md object-contain"
+                    />
+                  ) : (
+                    <div className="grid h-16 w-16 shrink-0 place-items-center rounded-md border border-white/30 bg-white/10 text-center text-2xl font-bold leading-none">
+                      {business.name?.charAt(0)?.toUpperCase() || "B"}
+                    </div>
+                  ))}
                 <div className="min-w-0 pt-1">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C8DDEE]">
                     Business
@@ -218,7 +226,7 @@ const PublicReceipt = () => {
                   <h2 className="mt-1 break-words text-xl font-semibold tracking-tight">
                     {business.name}
                   </h2>
-                  {business.slogan && (
+                  {receiptSettings.showSlogan !== false && business.slogan && (
                     <p className="mt-1 text-xs leading-5 text-[#D5E2ED]">
                       {business.slogan}
                     </p>
