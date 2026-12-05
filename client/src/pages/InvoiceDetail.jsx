@@ -15,6 +15,20 @@ const captureA4Page = async (element) => {
     logging: false,
     windowWidth: 794,
     windowHeight: Math.max(window.innerHeight, 1123),
+    onclone: (clonedDocument) => {
+      clonedDocument
+        .querySelectorAll("[data-export-status]")
+        .forEach((label) => {
+          label.style.display = "grid";
+          label.style.placeItems = "center";
+          label.style.direction = "ltr";
+          label.style.writingMode = "horizontal-tb";
+          label.style.unicodeBidi = "isolate";
+          label.style.whiteSpace = "nowrap";
+          label.style.textAlign = "center";
+          label.style.lineHeight = "1";
+        });
+    },
   });
   const page = document.createElement("canvas");
   page.width = 1240;
@@ -307,8 +321,14 @@ const InvoiceDetail = () => {
                   </p>
                 </div>
                 <span
-                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 py-1.5 text-center text-xs font-bold uppercase leading-none tracking-wide"
-                  style={statusStyles}
+                  data-export-status
+                  className="inline-grid min-h-7 min-w-[3.25rem] shrink-0 place-items-center whitespace-nowrap rounded-full border px-3 py-1.5 text-center text-xs font-bold uppercase leading-none tracking-normal"
+                  style={{
+                    ...statusStyles,
+                    direction: "ltr",
+                    writingMode: "horizontal-tb",
+                    unicodeBidi: "isolate",
+                  }}
                 >
                   {statusLabel}
                 </span>
