@@ -187,10 +187,10 @@ const Expenses = () => {
       )}
 
       <section
-        className="mb-5 grid gap-3 sm:grid-cols-2"
+        className="mb-5 grid grid-cols-2 gap-3"
         aria-label="Expense summary"
       >
-        <article className="dashboard-metric-card dashboard-metric-card--highlight">
+        <article className="dashboard-metric-card dashboard-metric-card--highlight min-w-0">
           <p className="dashboard-metric-label">Expenses this month</p>
           <p className="dashboard-metric-value">{money(monthTotal)}</p>
           <p className="dashboard-metric-hint">
@@ -198,27 +198,27 @@ const Expenses = () => {
             this month
           </p>
         </article>
-        <article className="dashboard-metric-card">
+        <article className="dashboard-metric-card min-w-0">
           <p className="dashboard-metric-label">All records</p>
           <p className="dashboard-metric-value">{expenses.length}</p>
           <p className="dashboard-metric-hint">Business operating expenses</p>
         </article>
       </section>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_220px] sm:gap-3">
         <input
           type="search"
           aria-label="Search expenses"
           placeholder="Search category or description"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+          className="min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
         />
         <select
           aria-label="Filter expenses by category"
           value={categoryFilter}
           onChange={(event) => setCategoryFilter(event.target.value)}
-          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+          className="min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
         >
           <option value="all">All categories</option>
           {CATEGORIES.map((category) => (

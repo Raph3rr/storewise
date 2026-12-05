@@ -552,7 +552,7 @@ const Analytics = () => {
             onSubmit={handleRangeSubmit}
             className="surface-card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between"
           >
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="analytics-from"
@@ -566,7 +566,7 @@ const Analytics = () => {
                   value={from}
                   max={to}
                   onChange={(event) => setFrom(event.target.value)}
-                  className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                  className="w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
               <div className="flex flex-col gap-1">
@@ -583,11 +583,15 @@ const Analytics = () => {
                   min={from}
                   max={localDate(new Date())}
                   onChange={(event) => setTo(event.target.value)}
-                  className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                  className="w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
             </div>
-            <Button type="submit" disabled={loading}>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full sm:w-auto"
+            >
               Update report
             </Button>
           </form>

@@ -166,20 +166,20 @@ const Products = () => {
         </div>
       )}
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:gap-3">
         <input
           type="search"
           aria-label="Search products"
           placeholder="Search products or categories"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+          className="min-w-0 w-full flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
         />
         <select
           aria-label="Filter products"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm sm:min-w-48"
+          className="min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm sm:min-w-48"
         >
           <option value="all">All products</option>
           <option value="low">Low stock</option>
