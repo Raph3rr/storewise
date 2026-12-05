@@ -107,7 +107,7 @@ const Receipts = () => {
                     <th className="px-5 py-3 font-medium">Date</th>
                     <th className="px-5 py-3 font-medium">Customer</th>
                     <th className="px-5 py-3 font-medium">Total</th>
-                    <th className="px-5 py-3 text-right font-medium">
+                    <th className="px-5 py-3 text-center font-medium">
                       Actions
                     </th>
                   </tr>

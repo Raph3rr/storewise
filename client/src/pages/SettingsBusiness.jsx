@@ -7,8 +7,17 @@ import Loader from "../components/common/Loader.jsx";
 import ImageUpload from "../components/common/ImageUpload.jsx";
 
 const categories = [
-  "Perfume", "Thrift / Fashion", "Shoes", "Cosmetics", "Phones / Electronics",
-  "Computers", "Mini Supermarket", "Food", "Services", "Freelance", "Other",
+  "Perfume",
+  "Thrift / Fashion",
+  "Shoes",
+  "Cosmetics",
+  "Phones / Electronics",
+  "Computers",
+  "Mini Supermarket",
+  "Food",
+  "Services",
+  "Freelance",
+  "Other",
 ];
 
 const SettingsBusiness = () => {
@@ -35,7 +44,9 @@ const SettingsBusiness = () => {
           slogan: data.business.slogan || "",
         });
       } catch (err) {
-        setError(err.response?.data?.message || "Could not load business details");
+        setError(
+          err.response?.data?.message || "Could not load business details",
+        );
       } finally {
         setLoading(false);
       }
@@ -43,7 +54,8 @@ const SettingsBusiness = () => {
     load();
   }, []);
 
-  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,21 +78,32 @@ const SettingsBusiness = () => {
     return (
       <div className="p-6">
         <p className="text-danger text-sm mb-3">{error}</p>
-        <Link to="/onboarding" className="text-brand hover:underline text-sm">Finish business setup</Link>
+        <Link to="/onboarding" className="text-brand hover:underline text-sm">
+          Finish business setup
+        </Link>
       </div>
     );
   }
 
   return (
     <div className="p-6 max-w-lg">
-      <Link to="/settings" className="text-sm text-brand hover:underline">← Back to Settings</Link>
+      <Link
+        to="/settings"
+        className="mb-4 inline-flex min-h-10 items-center justify-center rounded-md bg-brand-light px-4 py-2 text-sm font-medium text-brand-dark transition-colors hover:bg-blue-100/70"
+      >
+        Back to Settings
+      </Link>
       <h1 className="text-xl font-semibold mt-3 mb-6">Business Details</h1>
 
       {error && (
-        <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-3 py-2">{error}</div>
+        <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-3 py-2">
+          {error}
+        </div>
       )}
       {success && (
-        <div className="mb-4 rounded-md bg-green-50 border border-green-200 text-success text-sm px-3 py-2">{success}</div>
+        <div className="mb-4 rounded-md bg-green-50 border border-green-200 text-success text-sm px-3 py-2">
+          {success}
+        </div>
       )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -90,7 +113,13 @@ const SettingsBusiness = () => {
           onChange={(url) => setForm({ ...form, logo: url })}
         />
 
-        <Input label="Business name" name="name" value={form.name} onChange={handleChange} required />
+        <Input
+          label="Business name"
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+          required
+        />
 
         <Input
           label="Slogan"
@@ -111,13 +140,17 @@ const SettingsBusiness = () => {
           >
             <option value="">Select a category</option>
             {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-gray-700">Description</label>
+          <label className="text-sm font-medium text-gray-700">
+            Description
+          </label>
           <textarea
             name="description"
             value={form.description}
@@ -128,15 +161,41 @@ const SettingsBusiness = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Phone" name="phone" value={form.phone} onChange={handleChange} />
-          <Input label="Business email" name="email" type="email" value={form.email} onChange={handleChange} />
+          <Input
+            label="Phone"
+            name="phone"
+            value={form.phone}
+            onChange={handleChange}
+          />
+          <Input
+            label="Business email"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={handleChange}
+          />
         </div>
 
-        <Input label="Address" name="address" value={form.address} onChange={handleChange} />
+        <Input
+          label="Address"
+          name="address"
+          value={form.address}
+          onChange={handleChange}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="City" name="city" value={form.city} onChange={handleChange} />
-          <Input label="State" name="state" value={form.state} onChange={handleChange} />
+          <Input
+            label="City"
+            name="city"
+            value={form.city}
+            onChange={handleChange}
+          />
+          <Input
+            label="State"
+            name="state"
+            value={form.state}
+            onChange={handleChange}
+          />
         </div>
 
         <Button type="submit" disabled={submitting} className="mt-2">

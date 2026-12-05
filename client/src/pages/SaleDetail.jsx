@@ -51,7 +51,7 @@ const SaleDetail = () => {
           to="/sales"
           className="inline-flex min-h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-brand shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          ← Back to Sales
+          Back to Sales
         </Link>
         {receipt && (
           <Link

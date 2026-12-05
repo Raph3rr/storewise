@@ -249,7 +249,7 @@ const Expenses = () => {
       ) : (
         <div className="surface-card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[780px] text-sm">
               <thead className="text-left">
                 <tr>
                   <th className="px-4 py-3 font-medium">Date</th>
@@ -275,7 +275,7 @@ const Expenses = () => {
                       {money(expense.amount)}
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => openEdit(expense)}

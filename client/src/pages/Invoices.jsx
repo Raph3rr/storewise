@@ -162,7 +162,7 @@ const Invoices = () => {
                     <th className="px-5 py-3 font-medium">Due date</th>
                     <th className="px-5 py-3 font-medium">Total</th>
                     <th className="px-5 py-3 font-medium">Status</th>
-                    <th className="px-5 py-3 text-right font-medium">
+                    <th className="px-5 py-3 text-center font-medium">
                       Actions
                     </th>
                   </tr>
@@ -200,7 +200,7 @@ const Invoices = () => {
                             >
                               {markingId === invoice._id
                                 ? "Saving..."
-                                : "Mark Paid → Record Sale"}
+                                : "Mark Paid & Prepare Sale"}
                             </button>
                           ) : (
                             <span className="inline-flex min-h-9 items-center px-2 text-xs text-gray-500">

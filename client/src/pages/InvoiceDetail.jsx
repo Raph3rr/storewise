@@ -7,6 +7,33 @@ import Button from "../components/common/Button.jsx";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
 
+const captureA4Page = async (element) => {
+  const source = await html2canvas(element, {
+    backgroundColor: "#ffffff",
+    scale: 2,
+    useCORS: true,
+    logging: false,
+    windowWidth: 794,
+    windowHeight: Math.max(window.innerHeight, 1123),
+  });
+  const page = document.createElement("canvas");
+  page.width = 1240;
+  page.height = 1754;
+  const context = page.getContext("2d");
+  if (!context) throw new Error("Could not prepare the invoice page.");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, page.width, page.height);
+  const padding = 48;
+  const scale = Math.min(
+    (page.width - padding * 2) / source.width,
+    (page.height - padding * 2) / source.height,
+  );
+  const width = source.width * scale;
+  const height = source.height * scale;
+  context.drawImage(source, (page.width - width) / 2, padding, width, height);
+  return page;
+};
+
 const InvoiceDetail = () => {
   const { token } = useParams();
   const navigate = useNavigate();
@@ -16,21 +43,12 @@ const InvoiceDetail = () => {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [shareSupported, setShareSupported] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const isDark = document.documentElement.dataset.theme === "dark";
   const secondaryButtonClass = isDark
     ? "!border !border-[#394D60] !bg-[#1A2A39] !text-[#DCEAF6] hover:!bg-[#26394B]"
     : "!border !border-[#C8D8E7] !bg-[#E8EFF6] !text-[#1F3A5F] hover:!bg-[#DCE8F2]";
-
-  useEffect(() => {
-    setShareSupported(
-      Boolean(
-        navigator.share && navigator.canShare && typeof File !== "undefined",
-      ),
-    );
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -65,12 +83,7 @@ const InvoiceDetail = () => {
 
   const generateInvoiceImage = async () => {
     if (!invoiceRef.current) throw new Error("Invoice is not ready yet.");
-    return html2canvas(invoiceRef.current, {
-      backgroundColor: "#ffffff",
-      scale: 2,
-      useCORS: true,
-      logging: false,
-    });
+    return captureA4Page(invoiceRef.current);
   };
 
   const downloadBlob = (blob, fileName) => {
@@ -81,7 +94,7 @@ const InvoiceDetail = () => {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(imageUrl);
+    window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
   };
 
   const handleShare = async () => {
@@ -134,7 +147,6 @@ const InvoiceDetail = () => {
   };
 
   const screenClass = `min-h-screen flex justify-center px-4 py-7 sm:px-6 sm:py-10 print:bg-white print:px-0 print:py-0 ${isDark ? "bg-[#111A24] text-[#E6EDF4]" : "bg-[#F2F5F8] text-[#263238]"}`;
-
   if (loading)
     return (
       <div className={screenClass}>
@@ -171,12 +183,24 @@ const InvoiceDetail = () => {
           : "Unpaid";
   const statusStyles =
     status === "paid"
-      ? { color: "#23734D", backgroundColor: "#E8F4EE" }
+      ? { color: "#23734D", backgroundColor: "#E7F3EC", borderColor: "#B9D8C8" }
       : status === "cancelled"
-        ? { color: "#596675", backgroundColor: "#EDF0F3" }
+        ? {
+            color: "#596675",
+            backgroundColor: "#EDF0F3",
+            borderColor: "#D8DEE4",
+          }
         : isOverdue
-          ? { color: "#A63E35", backgroundColor: "#FCEDEC" }
-          : { color: "#8A5A12", backgroundColor: "#FFF4D9" };
+          ? {
+              color: "#A63E35",
+              backgroundColor: "#FCEDEC",
+              borderColor: "#F3C5C1",
+            }
+          : {
+              color: "#8A5A12",
+              backgroundColor: "#FFF4D9",
+              borderColor: "#EED79B",
+            };
   const invoiceNo = `INV-${(data.token || token).slice(0, 8).toUpperCase()}`;
   const businessLocation = [business.address, business.city, business.state]
     .filter(Boolean)
@@ -184,11 +208,12 @@ const InvoiceDetail = () => {
   const businessContact = [business.phone, business.email]
     .filter(Boolean)
     .join(" · ");
+  const issueDate = new Date(createdAt);
   const dueDateValue = new Date(dueDate);
-  const isDueDateOverdue = Boolean(isOverdue);
 
   return (
     <main className={screenClass}>
+      <style>{`@page{size:A4 portrait;margin:10mm}@media print{html,body{margin:0!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.storewise-a4-print{width:100%!important;max-width:none!important;overflow:visible!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}.storewise-a4-print tr,.storewise-a4-print header,.storewise-a4-print section,.storewise-a4-print footer{break-inside:avoid;page-break-inside:avoid}}`}</style>
       <div className="w-full max-w-4xl">
         <div className="mb-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end print:hidden">
           <Button
@@ -228,128 +253,139 @@ const InvoiceDetail = () => {
 
         <article
           ref={invoiceRef}
-          className="overflow-hidden rounded-xl border border-[#DCE4EC] bg-white text-[#1E2937] shadow-[0_12px_36px_rgba(31,58,95,0.10)] print:rounded-none print:border-0 print:shadow-none"
+          className="storewise-a4-print overflow-hidden rounded-xl border border-[#D7E0E9] bg-white text-[#1E2937] shadow-[0_12px_36px_rgba(31,58,95,0.12)] print:rounded-none print:border-0 print:shadow-none print:overflow-visible"
         >
-          <div className="h-1.5 bg-[#2B6F9F]" />
-          <div className="px-5 py-7 sm:px-10 sm:py-9">
-            <header className="flex flex-col gap-6 border-b border-[#E3E9EF] pb-7 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
-                {business.logo ? (
-                  <img
-                    src={business.logo}
-                    alt={`${business.name} logo`}
-                    className="h-14 w-14 shrink-0 rounded-md border border-[#E3E9EF] object-contain p-1"
-                  />
-                ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-[#E8EFF6] text-xl font-bold text-[#1F3A5F]">
-                    {business.name?.charAt(0)?.toUpperCase() || "B"}
-                  </div>
-                )}
-                <div className="min-w-0 pt-0.5">
-                  <h2 className="break-words text-lg font-semibold tracking-tight text-[#1F2937]">
-                    {business.name}
-                  </h2>
-                  {business.slogan && (
-                    <p className="mt-1 text-xs text-[#65717A]">
-                      {business.slogan}
-                    </p>
-                  )}
-                  {businessLocation && (
-                    <p className="mt-2 text-xs leading-5 text-[#65717A]">
-                      {businessLocation}
-                    </p>
-                  )}
-                  {businessContact && (
-                    <p className="text-xs leading-5 text-[#65717A]">
-                      {businessContact}
-                    </p>
-                  )}
+          <header className="grid sm:grid-cols-[1.05fr_.95fr]">
+            <section className="flex items-start gap-4 px-6 py-7 sm:px-8 sm:py-9">
+              {business.logo ? (
+                <img
+                  src={business.logo}
+                  alt={`${business.name} logo`}
+                  className="h-16 w-16 shrink-0 rounded-md object-contain"
+                />
+              ) : (
+                <div className="grid h-16 w-16 shrink-0 place-items-center rounded-md bg-[#E8EFF6] text-center text-2xl font-bold leading-none text-[#1F3A5F]">
+                  {business.name?.charAt(0)?.toUpperCase() || "B"}
                 </div>
+              )}
+              <div className="min-w-0 pt-1">
+                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#2B6F9F]">
+                  Business
+                </p>
+                <h2 className="mt-1 break-words text-xl font-semibold tracking-tight text-[#1F2937]">
+                  {business.name}
+                </h2>
+                {business.slogan && (
+                  <p className="mt-1 text-xs leading-5 text-[#65717A]">
+                    {business.slogan}
+                  </p>
+                )}
+                {businessLocation && (
+                  <p className="mt-3 text-xs leading-5 text-[#65717A]">
+                    {businessLocation}
+                  </p>
+                )}
+                {businessContact && (
+                  <p className="text-xs leading-5 text-[#65717A]">
+                    {businessContact}
+                  </p>
+                )}
               </div>
-              <div className="sm:min-w-[205px] sm:text-right">
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#2B6F9F]">
-                  Customer document
-                </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#1F2937]">
-                  Invoice
-                </h1>
-                <p className="mt-1 text-xs font-medium text-[#65717A]">
-                  {invoiceNo}
-                </p>
+            </section>
+
+            <section className="flex flex-col justify-between bg-[#E8EFF6] px-6 py-7 sm:px-8 sm:py-9">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.19em] text-[#2B6F9F]">
+                    Customer document
+                  </p>
+                  <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[#1F3A5F]">
+                    Invoice
+                  </h1>
+                  <p className="mt-2 text-sm font-semibold text-[#42576B]">
+                    {invoiceNo}
+                  </p>
+                </div>
                 <span
-                  className="mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                  className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 py-1.5 text-center text-xs font-bold uppercase leading-none tracking-wide"
                   style={statusStyles}
                 >
                   {statusLabel}
                 </span>
               </div>
-            </header>
-
-            <section className="grid gap-5 border-b border-[#E3E9EF] py-6 sm:grid-cols-2">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8793]">
-                  Bill to
-                </p>
-                <p className="mt-2 break-words text-sm font-semibold text-[#263238]">
-                  {customerName}
-                </p>
-                {customerEmail && (
-                  <p className="mt-1 break-all text-xs text-[#65717A]">
-                    {customerEmail}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="rounded-md border border-[#CFDCE8] bg-white/70 p-3">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#718294]">
+                    Issued
                   </p>
-                )}
-                {customerPhone && (
-                  <p className="mt-1 text-xs text-[#65717A]">{customerPhone}</p>
-                )}
-              </div>
-              <div className="grid grid-cols-2 gap-4 sm:text-right">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8793]">
-                    Invoice date
-                  </p>
-                  <p className="mt-2 text-sm font-medium text-[#263238]">
-                    {new Date(createdAt).toLocaleDateString()}
+                  <p className="mt-1 text-xs font-semibold text-[#263238]">
+                    {issueDate.toLocaleDateString()}
                   </p>
                 </div>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8793]">
+                <div className="rounded-md border border-[#CFDCE8] bg-white/70 p-3">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#718294]">
                     Due date
                   </p>
                   <p
-                    className={`mt-2 text-sm font-medium ${isDueDateOverdue ? "text-[#A63E35]" : "text-[#263238]"}`}
+                    className={`mt-1 text-xs font-semibold ${isOverdue ? "text-[#A63E35]" : "text-[#263238]"}`}
                   >
                     {dueDateValue.toLocaleDateString()}
                   </p>
                 </div>
               </div>
             </section>
+          </header>
 
-            <div className="overflow-x-auto py-6">
+          <div className="px-5 py-6 sm:px-9 sm:py-8">
+            <section className="rounded-lg border border-[#D7E2EC] bg-[#F4F7FA] px-5 py-5 sm:px-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#65717A]">
+                Bill to
+              </p>
+              <p className="mt-2 break-words text-base font-semibold text-[#263238]">
+                {customerName}
+              </p>
+              {customerEmail && (
+                <p className="mt-1 break-all text-xs text-[#65717A]">
+                  {customerEmail}
+                </p>
+              )}
+              {customerPhone && (
+                <p className="mt-1 text-xs text-[#65717A]">{customerPhone}</p>
+              )}
+            </section>
+
+            <div className="mt-7 overflow-x-auto">
               <table className="w-full table-fixed border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-[#DCE4EC] text-[10px] font-bold uppercase tracking-[0.1em] text-[#65717A]">
-                    <th className="w-[40%] pb-3 pr-2">Description</th>
-                    <th className="w-[12%] pb-3 text-center">Qty</th>
-                    <th className="w-[23%] pb-3 text-right">Unit price</th>
-                    <th className="w-[25%] pb-3 pl-2 text-right">Amount</th>
+                  <tr className="bg-[#E8EFF6] text-[10px] font-bold uppercase tracking-[0.1em] text-[#42576B]">
+                    <th className="w-[30%] rounded-l-md px-3 py-3 pr-2 sm:px-4">
+                      Item
+                    </th>
+                    <th className="w-[12%] whitespace-nowrap px-1 py-3 text-center tracking-normal">
+                      Qty
+                    </th>
+                    <th className="w-[26%] px-1 py-3 text-right">Unit price</th>
+                    <th className="w-[32%] rounded-r-md whitespace-nowrap px-1 py-3 text-right sm:px-4">
+                      Amount
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {items.map((item, index) => (
                     <tr
                       key={`${item.name}-${index}`}
-                      className="border-b border-[#EEF1F4] align-top last:border-0"
+                      className="border-b border-[#E7EDF2] align-top even:bg-[#F7F9FC]"
                     >
-                      <td className="break-words py-4 pr-2 text-xs font-medium leading-5 text-[#263238] sm:text-sm">
+                      <td className="break-words px-3 py-4 pr-2 text-xs font-medium leading-5 text-[#263238] sm:px-4 sm:text-sm">
                         {item.name}
                       </td>
-                      <td className="py-4 text-center text-xs text-[#52606D] sm:text-sm">
+                      <td className="px-1 py-4 text-center text-xs text-[#52606D] sm:text-sm">
                         {item.quantity}
                       </td>
-                      <td className="py-4 text-right text-xs text-[#52606D] sm:text-sm">
+                      <td className="px-1 py-4 text-right text-xs text-[#52606D] sm:text-sm">
                         {money(item.price)}
                       </td>
-                      <td className="break-words py-4 pl-2 text-right text-xs font-semibold text-[#263238] sm:text-sm">
+                      <td className="whitespace-nowrap px-1 py-4 text-right text-[11px] font-semibold tracking-tight text-[#263238] tabular-nums sm:px-4 sm:text-sm">
                         {money(item.subtotal ?? item.price * item.quantity)}
                       </td>
                     </tr>
@@ -358,22 +394,25 @@ const InvoiceDetail = () => {
               </table>
             </div>
 
-            <section className="flex justify-end border-t border-[#E3E9EF] pt-5">
-              <div className="w-full sm:max-w-xs">
-                <div className="flex items-center justify-between gap-4 rounded-lg bg-[#F4F7FA] px-4 py-4">
-                  <span className="text-sm font-semibold text-[#52606D]">
+            <section className="mt-6 flex justify-end">
+              <div className="flex w-full items-center justify-between gap-4 rounded-lg bg-[#1F3A5F] px-5 py-5 text-white sm:max-w-sm sm:px-6">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C8DDEE]">
                     Invoice total
-                  </span>
-                  <span className="text-xl font-bold tracking-tight text-[#1F3A5F]">
-                    {money(total)}
-                  </span>
+                  </p>
+                  <p className="mt-1 text-xs text-[#D5E2ED]">
+                    {status === "paid" ? "Payment recorded" : "Total payable"}
+                  </p>
                 </div>
+                <p className="text-xl font-bold tracking-tight sm:text-2xl">
+                  {money(total)}
+                </p>
               </div>
             </section>
 
             {notes && (
-              <section className="mt-6 border-t border-[#E3E9EF] pt-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#7A8793]">
+              <section className="mt-6 rounded-lg border border-[#DCE4EC] bg-[#F7F9FC] px-5 py-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#65717A]">
                   Notes
                 </p>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[#52606D]">
@@ -382,12 +421,12 @@ const InvoiceDetail = () => {
               </section>
             )}
 
-            <footer className="mt-8 border-t border-[#E3E9EF] pt-5 text-center">
+            <footer className="mt-8 flex flex-col gap-3 border-t border-[#DCE4EC] pt-5 text-center sm:flex-row sm:items-end sm:justify-between sm:text-left">
               <p className="text-xs text-[#65717A]">
-                Please contact the business if you have questions about this
-                invoice.
+                {business.receiptSettings?.footerMessage ||
+                  "Thank you for your business."}
               </p>
-              <p className="mt-4 text-[10px] text-[#97A2AD]">
+              <p className="text-[10px] text-[#8A98A6]">
                 Prepared with{" "}
                 <span className="font-semibold text-[#2B6F9F]">StoreWise</span>
               </p>

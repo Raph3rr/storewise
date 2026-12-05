@@ -18,15 +18,34 @@ const navItems = [
   { to: "/settings", label: "Settings" },
 ];
 
-const MenuIcon = ({ close = false }) => close ? (
-  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="m6 6 12 12M18 6 6 18" />
-  </svg>
-) : (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-    <path d="M4 6h16M4 12h16M4 18h16" />
-  </svg>
-);
+const MenuIcon = ({ close = false }) =>
+  close ? (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="m6 6 12 12M18 6 6 18" />
+    </svg>
+  ) : (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -42,31 +61,64 @@ const DashboardLayout = () => {
   };
 
   return (
-    <div className="app-frame flex w-full flex-col overflow-x-hidden md:flex-row">
+    <div className="app-frame flex w-full flex-col overflow-x-clip md:flex-row">
       <header className="sticky top-0 z-50 flex items-center justify-between border-b border-gray-200 bg-white px-4 py-3 md:hidden">
-        <Link to="/dashboard" aria-label="StoreWise dashboard"><BrandLockup compact /></Link>
-        <button onClick={() => setSidebarOpen((open) => !open)} aria-label={sidebarOpen ? "Close menu" : "Open menu"} aria-expanded={sidebarOpen} aria-controls="mobile-navigation" className="rounded-md p-2 text-gray-700 hover:bg-gray-100">
+        <Link to="/dashboard" aria-label="StoreWise dashboard">
+          <BrandLockup compact />
+        </Link>
+        <button
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+          aria-expanded={sidebarOpen}
+          aria-controls="mobile-navigation"
+          className="rounded-md p-2 text-gray-700"
+        >
           <MenuIcon close={sidebarOpen} />
         </button>
       </header>
 
-      {sidebarOpen && <button className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={closeSidebar} aria-label="Close navigation overlay" />}
+      {sidebarOpen && (
+        <button
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={closeSidebar}
+          aria-label="Close navigation overlay"
+        />
+      )}
 
-      <aside id="mobile-navigation" className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto p-5 pt-20 transition-transform duration-200 md:static md:w-60 md:translate-x-0 md:pt-5 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside
+        id="mobile-navigation"
+        className={`app-sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto p-5 pt-20 transition-transform duration-200 md:static md:w-60 md:translate-x-0 md:pt-5 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
         <div className="mb-9 hidden items-center justify-between md:flex">
-          <Link to="/dashboard" onClick={closeSidebar} aria-label="StoreWise dashboard"><BrandLockup light slogan /></Link>
+          <Link
+            to="/dashboard"
+            onClick={closeSidebar}
+            aria-label="StoreWise dashboard"
+          >
+            <BrandLockup light slogan />
+          </Link>
         </div>
 
-        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-white/45">Workspace</p>
+        <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-white/45">
+          Workspace
+        </p>
         <nav className="flex flex-col gap-1" aria-label="Main navigation">
           {navItems.map((item) => {
-            const isActive = location.pathname === item.to
-              || (item.to === "/purchases" && location.pathname.startsWith("/purchases/"))
-              || (item.to === "/sales" && location.pathname.startsWith("/sales/") && location.pathname !== "/sales/new");
+            const isActive =
+              location.pathname === item.to ||
+              (item.to === "/purchases" &&
+                location.pathname.startsWith("/purchases/")) ||
+              (item.to === "/sales" &&
+                location.pathname.startsWith("/sales/") &&
+                location.pathname !== "/sales/new");
             return (
-              <Link key={item.to} to={item.to} onClick={closeSidebar}
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={closeSidebar}
                 aria-current={isActive ? "page" : undefined}
-                className={`rounded-md px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}>
+                className={`rounded-md px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-white/10 font-semibold text-white" : "text-white/70 hover:bg-white/5 hover:text-white"}`}
+              >
                 {item.label}
               </Link>
             );
@@ -74,12 +126,23 @@ const DashboardLayout = () => {
         </nav>
 
         <div className="mt-auto border-t border-white/10 pt-4">
-          {user && <p className="mb-2 truncate px-3 text-xs text-white/55">{user.email}</p>}
-          <button onClick={handleLogout} className="w-full rounded-md px-3 py-2 text-left text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white">Log out</button>
+          {user && (
+            <p className="mb-2 truncate px-3 text-xs text-white/55">
+              {user.email}
+            </p>
+          )}
+          <button
+            onClick={handleLogout}
+            className="w-full rounded-md px-3 py-2 text-left text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            Log out
+          </button>
         </div>
       </aside>
 
-      <main className="app-content min-h-[calc(100vh-52px)] flex-1 overflow-x-hidden md:min-h-screen"><Outlet /></main>
+      <main className="app-content min-h-[calc(100vh-52px)] flex-1 overflow-x-hidden md:min-h-screen">
+        <Outlet />
+      </main>
     </div>
   );
 };

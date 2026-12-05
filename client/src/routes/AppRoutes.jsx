@@ -28,6 +28,7 @@ import Settings from "../pages/Settings.jsx";
 import SettingsBusiness from "../pages/SettingsBusiness.jsx";
 import SettingsReceipts from "../pages/SettingsReceipts.jsx";
 import SettingsAccount from "../pages/SettingsAccount.jsx";
+import SettingsBilling from "../pages/SettingsBilling.jsx";
 import Storefront from "../pages/Storefront.jsx";
 import PublicStorefront from "../pages/PublicStorefront.jsx";
 import NotFound from "../pages/NotFound.jsx";
@@ -48,12 +49,28 @@ const AppRoutes = () => {
       <Route path="/invoice/:token" element={<InvoiceDetail />} />
       <Route path="/store/:slug" element={<PublicStorefront />} />
 
-      <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+      <Route
+        path="/onboarding"
+        element={
+          <ProtectedRoute>
+            <Onboarding />
+          </ProtectedRoute>
+        }
+      />
 
-      <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
+      <Route
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/products" element={<Products />} />
-        <Route path="/products/new" element={<Navigate to="/purchases/new" replace />} />
+        <Route
+          path="/products/new"
+          element={<Navigate to="/purchases/new" replace />}
+        />
         <Route path="/products/:id/edit" element={<ProductForm />} />
         <Route path="/purchases" element={<Purchases />} />
         <Route path="/purchases/new" element={<PurchaseForm />} />
@@ -72,6 +89,7 @@ const AppRoutes = () => {
         <Route path="/settings/business" element={<SettingsBusiness />} />
         <Route path="/settings/receipts" element={<SettingsReceipts />} />
         <Route path="/settings/account" element={<SettingsAccount />} />
+        <Route path="/settings/billing" element={<SettingsBilling />} />
         <Route path="/storefront" element={<Storefront />} />
       </Route>
       <Route path="*" element={<NotFound />} />

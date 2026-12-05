@@ -95,7 +95,7 @@ const CustomerDetail = () => {
         to="/customers"
         className="mb-3 inline-flex min-h-10 items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
-        ← Back to Customers
+        Back to Customers
       </Link>
 
       <div className="flex items-start justify-between mt-3 mb-6">

@@ -6,7 +6,10 @@ import DashboardContentSkeleton from "../components/dashboard/DashboardContentSk
 import Button from "../components/common/Button.jsx";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
-const isSameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const isSameDay = (a, b) =>
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -19,7 +22,9 @@ const Dashboard = () => {
   useEffect(() => {
     const load = async () => {
       const [businessRes, salesRes, productsRes] = await Promise.allSettled([
-        api.get("/business"), api.get("/sales"), api.get("/products"),
+        api.get("/business"),
+        api.get("/sales"),
+        api.get("/products"),
       ]);
       let threshold = 5;
       if (businessRes.status === "fulfilled") {
@@ -27,10 +32,19 @@ const Dashboard = () => {
         setBusiness(currentBusiness);
         threshold = currentBusiness.lowStockThreshold ?? 5;
       }
-      if (salesRes.status === "fulfilled") setSales(salesRes.value.data.sales || []);
-      else setLoadError(salesRes.reason?.response?.data?.message || "Sales could not be loaded.");
+      if (salesRes.status === "fulfilled")
+        setSales(salesRes.value.data.sales || []);
+      else
+        setLoadError(
+          salesRes.reason?.response?.data?.message ||
+            "Sales could not be loaded.",
+        );
       if (productsRes.status === "fulfilled") {
-        setLowStockProducts((productsRes.value.data.products || []).filter((product) => product.quantity <= threshold));
+        setLowStockProducts(
+          (productsRes.value.data.products || []).filter(
+            (product) => product.quantity <= threshold,
+          ),
+        );
       }
       setLoading(false);
     };
@@ -38,13 +52,25 @@ const Dashboard = () => {
   }, []);
 
   const today = new Date();
-  const todaySales = sales.filter((sale) => isSameDay(new Date(sale.createdAt), today));
-  const todayTotal = todaySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0);
-  const monthTotal = sales.filter((sale) => {
-    const date = new Date(sale.createdAt);
-    return date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
-  }).reduce((sum, sale) => sum + Number(sale.total || 0), 0);
-  const recentSales = [...sales].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
+  const todaySales = sales.filter((sale) =>
+    isSameDay(new Date(sale.createdAt), today),
+  );
+  const todayTotal = todaySales.reduce(
+    (sum, sale) => sum + Number(sale.total || 0),
+    0,
+  );
+  const monthTotal = sales
+    .filter((sale) => {
+      const date = new Date(sale.createdAt);
+      return (
+        date.getMonth() === today.getMonth() &&
+        date.getFullYear() === today.getFullYear()
+      );
+    })
+    .reduce((sum, sale) => sum + Number(sale.total || 0), 0);
+  const recentSales = [...sales]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 5);
 
   if (loading) return <DashboardContentSkeleton />;
 
@@ -53,45 +79,110 @@ const Dashboard = () => {
       <div className="page-header">
         <div>
           <p className="section-label">Business overview</p>
-          <h1 className="page-title mt-2">{business?.name || `Welcome, ${user?.name || "there"}`}</h1>
-          <p className="page-subtitle">{business?.category || "Your sales and stock, at a glance."}{business?.city ? ` · ${business.city}${business.state ? `, ${business.state}` : ""}` : ""}</p>
+          <h1 className="page-title mt-2">
+            {business?.name || `Welcome, ${user?.name || "there"}`}
+          </h1>
+          <p className="page-subtitle">
+            {business?.category || "Your sales and stock, at a glance."}
+            {business?.city
+              ? ` · ${business.city}${business.state ? `, ${business.state}` : ""}`
+              : ""}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/sales/new"><Button>Record a sale</Button></Link>
-          <Link to="/purchases/new"><Button variant="secondary">Record a purchase</Button></Link>
+          <Link to="/sales/new">
+            <Button>Record a sale</Button>
+          </Link>
+          <Link to="/purchases/new">
+            <Button variant="secondary">Record a purchase</Button>
+          </Link>
         </div>
       </div>
 
-      {!business && <div className="mb-6 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"><span>Set up your business details to finish configuring StoreWise.</span><Link to="/onboarding" className="font-semibold underline">Finish setup</Link></div>}
-      {loadError && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">{loadError}</div>}
+      {!business && (
+        <div className="mb-6 flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            Set up your business details to finish configuring StoreWise.
+          </span>
+          <Link to="/onboarding" className="font-semibold underline">
+            Finish setup
+          </Link>
+        </div>
+      )}
+      {loadError && (
+        <div
+          role="alert"
+          className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger"
+        >
+          {loadError}
+        </div>
+      )}
 
-      <section className="dashboard-metric-grid grid grid-cols-2 gap-3 sm:gap-4" aria-label="Sales summary">
+      <section
+        className="dashboard-metric-grid grid grid-cols-2 gap-3 sm:gap-4"
+        aria-label="Sales summary"
+      >
         <article className="dashboard-metric-card dashboard-metric-card--highlight">
           <p className="dashboard-metric-label">Sales today</p>
           <p className="dashboard-metric-value">{money(todayTotal)}</p>
-          <p className="dashboard-metric-hint">{todaySales.length} transaction{todaySales.length === 1 ? "" : "s"}</p>
+          <p className="dashboard-metric-hint">
+            {todaySales.length} transaction{todaySales.length === 1 ? "" : "s"}
+          </p>
         </article>
         <article className="dashboard-metric-card">
           <p className="dashboard-metric-label">Sales this month</p>
           <p className="dashboard-metric-value">{money(monthTotal)}</p>
-          <p className="dashboard-metric-hint">From recorded sales this month</p>
+          <p className="dashboard-metric-hint">
+            From recorded sales this month
+          </p>
         </article>
       </section>
 
       <section className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
         <article className="surface-card h-full overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
-            <div><p className="section-label">Recent activity</p><h2 className="mt-1 text-lg font-semibold">Recent sales</h2></div>
-            <Link to="/sales" className="text-sm font-medium text-brand hover:underline">View all</Link>
+            <div>
+              <p className="section-label">Recent activity</p>
+              <h2 className="mt-1 text-lg font-semibold">Recent sales</h2>
+            </div>
+            <Link
+              to="/sales"
+              className="text-sm font-medium text-brand hover:underline"
+            >
+              View all
+            </Link>
           </div>
           {recentSales.length === 0 ? (
-            <div className="px-5 py-8 text-sm text-gray-500">No sales yet. <Link to="/sales/new" className="font-medium text-brand hover:underline">Record your first sale</Link>.</div>
+            <div className="px-5 py-8 text-sm text-gray-500">
+              No sales yet.{" "}
+              <Link
+                to="/sales/new"
+                className="font-medium text-brand hover:underline"
+              >
+                Record your first sale
+              </Link>
+              .
+            </div>
           ) : (
             <ul className="divide-y divide-gray-100">
               {recentSales.map((sale) => (
-                <li key={sale._id} className="flex items-center justify-between gap-4 px-5 py-3.5">
-                  <div className="min-w-0"><p className="truncate text-sm font-medium text-gray-800">{sale.customerName || "Walk-in customer"}</p><p className="mt-0.5 text-xs text-gray-500">{new Date(sale.createdAt).toLocaleDateString()} · {sale.items?.length || 0} item{sale.items?.length === 1 ? "" : "s"}</p></div>
-                  <span className="shrink-0 text-sm font-semibold text-gray-800">{money(sale.total)}</span>
+                <li
+                  key={sale._id}
+                  className="flex items-center justify-between gap-4 px-5 py-3.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-gray-800">
+                      {sale.customerName || "Walk-in customer"}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {new Date(sale.createdAt).toLocaleDateString()} ·{" "}
+                      {sale.items?.length || 0} item
+                      {sale.items?.length === 1 ? "" : "s"}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-gray-800">
+                    {money(sale.total)}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -101,17 +192,46 @@ const Dashboard = () => {
         <div className="grid gap-5 lg:grid-rows-2">
           <article className="surface-card h-full p-4 sm:p-5">
             <div className="flex items-start justify-between gap-4">
-              <div><p className="section-label">Stock attention</p><h2 className="mt-1 text-base font-semibold">Products to check</h2></div>
-              <Link to="/products" className="text-sm font-medium text-brand hover:underline">View products</Link>
+              <div>
+                <p className="section-label">Stock attention</p>
+                <h2 className="mt-1 text-base font-semibold">
+                  Products to check
+                </h2>
+              </div>
+              <Link
+                to="/products"
+                className="text-sm font-medium text-brand hover:underline"
+              >
+                View products
+              </Link>
             </div>
             {lowStockProducts.length === 0 ? (
-              <p className="mt-3 rounded-md bg-[#F7F9FC] px-3 py-2.5 text-sm text-gray-600">No products are at or below your low-stock threshold.</p>
+              <p className="mt-3 rounded-md bg-[#F7F9FC] px-3 py-2.5 text-sm text-gray-600">
+                No products are at or below your low-stock threshold.
+              </p>
             ) : (
               <ul className="mt-2 divide-y divide-gray-100">
                 {lowStockProducts.slice(0, 5).map((product) => (
-                  <li key={product._id} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="min-w-0"><p className="truncate text-sm font-medium text-gray-800">{product.name}</p><p className="text-xs text-gray-500">{product.quantity <= 0 ? "Out of stock" : `${product.quantity} left`}</p></div>
-                    <Link to={`/purchases/new?productId=${product._id}`} className="whitespace-nowrap text-sm font-medium text-brand hover:underline">Restock</Link>
+                  <li
+                    key={product._id}
+                    className="flex items-center justify-between gap-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-800">
+                        {product.name}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {product.quantity <= 0
+                          ? "Out of stock"
+                          : `${product.quantity} left`}
+                      </p>
+                    </div>
+                    <Link
+                      to={`/purchases/new?productId=${product._id}`}
+                      className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand-dark transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    >
+                      Restock
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -119,8 +239,21 @@ const Dashboard = () => {
           </article>
 
           <article className="surface-card flex h-full flex-col justify-between gap-4 border-brand/10 bg-[#E8EFF6] p-4 sm:p-5">
-            <div><p className="section-label">Storefront</p><h2 className="mt-1 font-semibold">Share your products online</h2><p className="mt-1 text-sm text-gray-600">Storefront hosting is a paid feature. Manage your existing storefront or learn more in Storefront.</p></div>
-            <Link to="/storefront" className="self-start"><Button variant="secondary">{business?.storefrontEnabled ? "Manage storefront" : "View storefront"}</Button></Link>
+            <div>
+              <p className="section-label">Storefront</p>
+              <h2 className="mt-1 font-semibold">Share your products online</h2>
+              <p className="mt-1 text-sm text-gray-600">
+                Storefront hosting is a paid feature. Manage your existing
+                storefront or learn more in Storefront.
+              </p>
+            </div>
+            <Link to="/storefront" className="self-start">
+              <Button variant="secondary">
+                {business?.storefrontEnabled
+                  ? "Manage storefront"
+                  : "View storefront"}
+              </Button>
+            </Link>
           </article>
         </div>
       </section>

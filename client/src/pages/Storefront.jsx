@@ -28,7 +28,9 @@ const Storefront = () => {
   const handleToggle = async () => {
     setToggling(true);
     try {
-      const { data } = await api.put("/business", { storefrontEnabled: !business.storefrontEnabled });
+      const { data } = await api.put("/business", {
+        storefrontEnabled: !business.storefrontEnabled,
+      });
       setBusiness(data.business);
     } catch (err) {
       alert(err.response?.data?.message || "Could not update storefront");
@@ -37,7 +39,9 @@ const Storefront = () => {
     }
   };
 
-  const storeUrl = business ? `${window.location.origin}/store/${business.slug}` : "";
+  const storeUrl = business
+    ? `${window.location.origin}/store/${business.slug}`
+    : "";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(storeUrl);
@@ -52,8 +56,8 @@ const Storefront = () => {
     <div className="p-6 max-w-lg">
       <h1 className="text-xl font-semibold mb-1">Storefront</h1>
       <p className="text-sm text-gray-500 mb-6">
-        A public page where customers can browse your products and contact you directly to order — no login needed
-        on their end.
+        A public page where customers can browse your products and contact you
+        directly to order — no login needed on their end.
       </p>
 
       <div className="bg-white border border-gray-200 rounded-lg p-5 mb-6">
@@ -68,8 +72,16 @@ const Storefront = () => {
                 : "Turn this on to make your storefront publicly visible."}
             </p>
           </div>
-          <Button variant={business.storefrontEnabled ? "secondary" : "primary"} onClick={handleToggle} disabled={toggling}>
-            {toggling ? "Saving..." : business.storefrontEnabled ? "Turn off" : "Turn on"}
+          <Button
+            variant={business.storefrontEnabled ? "secondary" : "primary"}
+            onClick={handleToggle}
+            disabled={toggling}
+          >
+            {toggling
+              ? "Saving..."
+              : business.storefrontEnabled
+                ? "Turn off"
+                : "Turn on"}
           </Button>
         </div>
       </div>
@@ -88,8 +100,13 @@ const Storefront = () => {
               {copied ? "Copied!" : "Copy"}
             </Button>
           </div>
-          <a href={storeUrl} target="_blank" rel="noreferrer" className="text-sm text-brand-dark hover:underline mt-2 inline-block">
-            Open storefront →
+          <a
+            href={storeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-3 inline-flex min-h-10 items-center justify-center rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
+            Open storefront
           </a>
         </div>
       )}
