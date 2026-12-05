@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../services/api.js";
 import Loader from "../components/common/Loader.jsx";
-import storefrontBackground from "../assets/images/storefront.png";
+import storefrontBackground from "../assets/images/storefront-taupe-hero.webp";
 
 const siteTitle = "StoreWise — Run sales. Track stock. Know your numbers.";
 const formatMoney = (value) => `₦${Number(value || 0).toLocaleString("en-NG")}`;
@@ -17,15 +17,15 @@ const PublicStorefront = () => {
   const [cartOpen, setCartOpen] = useState(false);
 
   const theme = {
-    page: "text-[#263238]",
-    header: "border-[#DCE4EC] bg-white",
-    surface: "border-[#DCE4EC] bg-white",
-    muted: "text-[#65717A]",
+    page: "text-[#392F27]",
+    header: "border-[#E4D9CC] bg-[#FBF8F2]/95",
+    surface: "border-[#E8DED2] bg-[#FFFCF7]",
+    muted: "text-[#817568]",
     input:
-      "border-[#DCE4EC] bg-white text-[#263238] placeholder:text-[#8A98A6]",
-    image: "bg-[#F0F4F8] text-[#65717A]",
-    secondary: "border-[#C8D8E7] text-[#1F3A5F] hover:bg-[#E8EFF6]",
-    divider: "border-[#DCE4EC]",
+      "border-[#E2D7CA] bg-[#FBF8F2] text-[#392F27] placeholder:text-[#9B8E80]",
+    image: "bg-[#F1E9DE] text-[#817568]",
+    secondary: "border-[#D8C8B6] text-[#66503D] hover:bg-[#F0E7DB]",
+    divider: "border-[#E8DED2]",
   };
 
   useEffect(() => {
@@ -69,7 +69,7 @@ const PublicStorefront = () => {
     return (
       <div
         className={`min-h-screen ${theme.page}`}
-        style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+        style={{ backgroundColor: "#F2ECE3", colorScheme: "light" }}
       >
         <Loader label="Loading storefront..." />
       </div>
@@ -80,7 +80,7 @@ const PublicStorefront = () => {
     return (
       <main
         className={`flex min-h-screen items-center justify-center px-6 text-center ${theme.page}`}
-        style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+        style={{ backgroundColor: "#F2ECE3", colorScheme: "light" }}
       >
         <div
           className={`w-full max-w-md rounded-lg border p-8 ${theme.surface}`}
@@ -182,7 +182,7 @@ const PublicStorefront = () => {
   return (
     <div
       className={`min-h-screen ${theme.page}`}
-      style={{ backgroundColor: "#F7F9FC", colorScheme: "light" }}
+      style={{ backgroundColor: "#F2ECE3", colorScheme: "light" }}
     >
       <header className={`sticky top-0 z-30 border-b ${theme.header}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
@@ -194,7 +194,7 @@ const PublicStorefront = () => {
                 className="h-11 w-11 shrink-0 rounded-md border border-black/5 object-cover"
               />
             ) : (
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-[#2B6F9F] text-lg font-semibold text-white">
+              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#725A45] text-lg font-semibold text-[#FFF9F0] shadow-sm">
                 {business.name?.charAt(0)?.toUpperCase() || "S"}
               </div>
             )}
@@ -210,40 +210,40 @@ const PublicStorefront = () => {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${theme.secondary}`}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${theme.secondary}`}
             aria-label={`Open cart with ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
           >
             <span>Cart</span>
-            <span className="grid h-6 min-w-6 place-items-center rounded bg-[#2B6F9F] px-1.5 text-xs font-bold text-white">
+            <span className="grid h-6 min-w-6 place-items-center rounded-full bg-[#725A45] px-1.5 text-xs font-bold text-[#FFF9F0]">
               {cartCount}
             </span>
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:px-8">
+      <main className="mx-auto max-w-7xl px-4 pb-14 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <section
-          className="relative isolate mb-7 overflow-hidden rounded-xl border border-[#DCE4EC] bg-cover bg-center bg-no-repeat sm:mb-8"
+          className="relative isolate mb-9 min-h-[270px] overflow-hidden rounded-[1.6rem] border border-[#E3D5C4] bg-cover bg-[center_58%] bg-no-repeat shadow-[0_18px_50px_-34px_rgba(77,55,36,0.48)] sm:mb-11 sm:min-h-[330px] sm:rounded-[2rem]"
           style={{ backgroundImage: `url(${storefrontBackground})` }}
         >
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/10"
+            className="absolute inset-0 bg-gradient-to-r from-[#F7F0E6]/[0.98] via-[#F7F0E6]/[0.91] to-[#F7F0E6]/[0.18] sm:via-[#F7F0E6]/[0.82]"
           />
-          <div className="relative max-w-2xl px-5 py-8 sm:px-8 sm:py-10">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#2B6F9F]">
+          <div className="relative flex min-h-[270px] max-w-2xl flex-col justify-center px-6 py-9 sm:min-h-[330px] sm:px-10 sm:py-12">
+            <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-[#927653] sm:text-xs">
               {business.category || "Shop"}
             </p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#1F3A5F] sm:text-3xl">
+            <h1 className="mt-3 max-w-lg text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#3C3026] sm:text-4xl lg:text-[2.8rem]">
               Browse products
             </h1>
             {business.description && (
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#52606D]">
+              <p className="mt-3 max-w-md text-sm leading-6 text-[#6E6256] sm:text-base sm:leading-7">
                 {business.description}
               </p>
             )}
             {(business.city || business.state) && (
-              <p className="mt-3 text-xs text-[#65717A]">
+              <p className="mt-4 text-xs font-medium tracking-wide text-[#827363]">
                 {[business.city, business.state].filter(Boolean).join(", ")}
               </p>
             )}
@@ -253,7 +253,10 @@ const PublicStorefront = () => {
         <section aria-labelledby="products-heading">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="products-heading" className="text-lg font-semibold">
+              <h2
+                id="products-heading"
+                className="text-xl font-semibold tracking-tight text-[#3C3026] sm:text-2xl"
+              >
                 Products
               </h2>
               <p className={`mt-1 text-sm ${theme.muted}`}>
@@ -269,7 +272,7 @@ const PublicStorefront = () => {
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search products"
-                  className={`w-full rounded-md border px-3 py-2.5 text-sm outline-none focus:border-[#2B6F9F] focus:ring-2 focus:ring-[#2B6F9F]/20 ${theme.input}`}
+                  className={`w-full rounded-full border px-4 py-3 text-sm outline-none transition focus:border-[#A88B68] focus:ring-2 focus:ring-[#A88B68]/20 ${theme.input}`}
                 />
               </label>
             )}
@@ -277,7 +280,7 @@ const PublicStorefront = () => {
 
           {filteredProducts.length === 0 ? (
             <div
-              className={`rounded-lg border px-6 py-14 text-center ${theme.surface}`}
+              className={`rounded-2xl border px-6 py-16 text-center shadow-sm ${theme.surface}`}
             >
               <p className="font-medium">
                 {availableProducts.length
@@ -301,17 +304,17 @@ const PublicStorefront = () => {
                 return (
                   <article
                     key={product._id}
-                    className={`overflow-hidden rounded-lg border ${theme.surface}`}
+                    className={`group overflow-hidden rounded-2xl border shadow-[0_8px_26px_-22px_rgba(70,51,34,0.5)] transition duration-200 hover:-translate-y-1 hover:border-[#D4C1AB] hover:shadow-[0_18px_34px_-24px_rgba(70,51,34,0.34)] ${theme.surface}`}
                   >
                     <div
-                      className={`aspect-square overflow-hidden ${theme.image}`}
+                      className={`aspect-square overflow-hidden p-2 sm:p-3 ${theme.image}`}
                     >
                       {product.image ? (
                         <img
                           src={product.image}
                           alt={product.name}
                           loading="lazy"
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-[1.035]"
                         />
                       ) : (
                         <div className="grid h-full place-items-center text-xs">
@@ -319,18 +322,18 @@ const PublicStorefront = () => {
                         </div>
                       )}
                     </div>
-                    <div className="flex min-h-[150px] flex-col p-3 sm:p-4">
+                    <div className="flex min-h-[158px] flex-col p-3.5 sm:min-h-[174px] sm:p-4">
                       {product.category && (
                         <p
-                          className={`mb-1 truncate text-[11px] ${theme.muted}`}
+                          className={`mb-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.12em] ${theme.muted}`}
                         >
                           {product.category}
                         </p>
                       )}
-                      <h3 className="min-h-10 break-words text-sm font-medium leading-5 sm:text-base">
+                      <h3 className="min-h-10 break-words text-sm font-semibold leading-5 text-[#40352C] sm:text-base">
                         {product.name}
                       </h3>
-                      <p className="mt-1 text-sm font-semibold text-[#2B6F9F] sm:text-base">
+                      <p className="mt-2 text-base font-bold tracking-tight text-[#72563E] sm:text-lg">
                         {formatMoney(product.price)}
                       </p>
                       {cartLine && (
@@ -342,7 +345,7 @@ const PublicStorefront = () => {
                         type="button"
                         onClick={() => addToCart(product)}
                         disabled={Boolean(atStockLimit)}
-                        className="mt-auto w-full rounded-md bg-[#2B6F9F] px-3 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#245D86] disabled:cursor-not-allowed disabled:bg-[#8799A8] sm:mt-3 sm:text-sm"
+                        className="mt-auto w-full rounded-full bg-[#725A45] px-3 py-2.5 text-xs font-semibold text-[#FFF9F0] transition-colors hover:bg-[#5D4736] disabled:cursor-not-allowed disabled:bg-[#B8AA9A] sm:mt-3 sm:text-sm"
                       >
                         {atStockLimit ? "At limit" : "Add to cart"}
                       </button>
@@ -356,7 +359,7 @@ const PublicStorefront = () => {
       </main>
 
       <footer
-        className={`border-t px-4 py-5 text-center text-xs ${theme.muted} ${theme.divider}`}
+        className={`border-t bg-[#EBE1D5] px-4 py-6 text-center text-xs ${theme.muted} ${theme.divider}`}
       >
         {business.name} · Powered by StoreWise
       </footer>
@@ -373,7 +376,7 @@ const PublicStorefront = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-title"
-            className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l ${theme.surface}`}
+            className={`absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l shadow-2xl ${theme.surface}`}
           >
             <div
               className={`flex items-center justify-between border-b px-5 py-4 ${theme.divider}`}
@@ -404,7 +407,7 @@ const PublicStorefront = () => {
                 <button
                   type="button"
                   onClick={() => setCartOpen(false)}
-                  className="mt-5 rounded-md bg-[#2B6F9F] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#245D86]"
+                  className="mt-5 rounded-full bg-[#725A45] px-5 py-3 text-sm font-semibold text-[#FFF9F0] hover:bg-[#5D4736]"
                 >
                   Continue shopping
                 </button>
@@ -436,9 +439,7 @@ const PublicStorefront = () => {
                         <h3 className="break-words text-sm font-medium">
                           {product.name}
                         </h3>
-                        <p
-                          className={`mt-1 text-sm font-semibold text-[#2B6F9F]`}
-                        >
+                        <p className="mt-1 text-sm font-semibold text-[#72563E]">
                           {formatMoney(product.price)}
                         </p>
                         <div className="mt-2 flex items-center justify-between gap-2">
@@ -461,7 +462,7 @@ const PublicStorefront = () => {
                               onClick={() => changeQuantity(product, 1)}
                               disabled={quantity >= Number(product.quantity)}
                               aria-label={`Add one ${product.name}`}
-                              className="h-8 w-8 text-base text-[#2B6F9F] disabled:opacity-40"
+                              className="h-8 w-8 text-base text-[#725A45] disabled:opacity-40"
                             >
                               +
                             </button>
@@ -469,7 +470,7 @@ const PublicStorefront = () => {
                           <button
                             type="button"
                             onClick={() => removeFromCart(product._id)}
-                            className="text-xs font-medium text-[#2B6F9F] hover:underline"
+                            className="text-xs font-semibold text-[#80664C] hover:underline"
                           >
                             Remove
                           </button>
@@ -497,7 +498,7 @@ const PublicStorefront = () => {
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => setCartOpen(false)}
-                      className="mt-4 flex min-h-11 w-full items-center justify-center rounded-md bg-[#2B6F9F] px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#245D86]"
+                      className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full bg-[#725A45] px-4 py-3 text-center text-sm font-semibold text-[#FFF9F0] transition-colors hover:bg-[#5D4736]"
                     >
                       Place order on WhatsApp
                     </a>
@@ -506,7 +507,7 @@ const PublicStorefront = () => {
                       <button
                         type="button"
                         disabled
-                        className="w-full cursor-not-allowed rounded-md bg-[#8799A8] px-4 py-2.5 text-sm font-semibold text-white"
+                        className="w-full cursor-not-allowed rounded-full bg-[#B8AA9A] px-4 py-3 text-sm font-semibold text-white"
                       >
                         WhatsApp number unavailable
                       </button>
