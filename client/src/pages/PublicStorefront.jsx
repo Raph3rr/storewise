@@ -215,7 +215,7 @@ const PublicStorefront = () => {
               <img
                 src={business.logo}
                 alt={`${business.name} logo`}
-                className="h-10 w-10 shrink-0 rounded-lg border border-[#DCE7F0] bg-white object-contain p-1"
+                className="h-10 w-10 shrink-0 rounded-lg border border-[#DCE7F0] bg-white object-cover p-0"
               />
             ) : (
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#244B78] text-base font-bold text-white shadow-sm">

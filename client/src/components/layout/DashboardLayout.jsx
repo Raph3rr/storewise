@@ -5,15 +5,14 @@ import BrandLockup from "../common/BrandLockup.jsx";
 
 const navItems = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/sales/new", label: "New Sale" },
-  { to: "/sales", label: "Sales" },
-  { to: "/products", label: "Products" },
   { to: "/purchases", label: "Purchases" },
-  { to: "/expenses", label: "Expenses" },
+  { to: "/products", label: "Products" },
   { to: "/customers", label: "Customers" },
-  { to: "/analytics", label: "Analytics" },
+  { to: "/sales", label: "Sales" },
   { to: "/receipts", label: "Receipts" },
-  { to: "/invoices", label: "Invoices" },
+  { to: "/expenses", label: "Expenses" },
+  { to: "/activity", label: "Activity History" },
+  { to: "/analytics", label: "Analytics" },
   { to: "/storefront", label: "Storefront" },
   { to: "/settings", label: "Settings" },
 ];
@@ -114,8 +113,7 @@ const DashboardLayout = () => {
               (item.to === "/purchases" &&
                 location.pathname.startsWith("/purchases/")) ||
               (item.to === "/sales" &&
-                location.pathname.startsWith("/sales/") &&
-                location.pathname !== "/sales/new");
+                location.pathname.startsWith("/sales/"));
             return (
               <Link
                 key={item.to}

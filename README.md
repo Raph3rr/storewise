@@ -10,13 +10,13 @@ This README describes what is in this repository today. It is written for busine
 
 | Area | What it is for |
 | --- | --- |
-| Dashboard | See sales recorded today and this month, recent sales, and products at or below the low-stock threshold. |
+| Dashboard | See sales, purchases, expenses, recent business activity, and products at or below the low-stock threshold. |
 | Purchases | Record new stock or restock an existing product, including quantity, purchase unit cost, date, and optional supplier or notes. A purchase increases stock. |
 | Products | Browse the business's product catalogue and edit product details, such as the selling price. The catalogue is also where the current quantity on hand is shown. |
 | Sales | Record a sale, review past sales, and open a sale's details. A recorded sale reduces the product quantities in stock and creates a receipt record. |
-| Customers | Save customer contact details and review the customer's related sales and invoices. |
+| Customers | Save customer contact details and review the customer's related sales. |
 | Receipts | View receipts created from sales. A receipt can have a shareable public link; revoking/deleting the receipt disables that link but does not delete the sale or restore stock. |
-| Invoices | Create and review invoices, track their status, and share a public invoice view. Creating an invoice alone does not reduce stock. Marking an invoice paid is record-keeping; it does not collect money through a payment provider. |
+| Activity History | Review recorded sales, purchases, and expenses in chronological order. |
 | Expenses | Record, edit, and remove day-to-day business expenses, such as transport, utilities, or staff costs. |
 | Analytics | View date-range financial and stock reports when the business has active Premium access. |
 | Storefront | Manage the business storefront and display its public page at a StoreWise URL. The interface describes storefront hosting as paid, but checkout and billing are not connected yet. |
@@ -41,7 +41,7 @@ The app also includes a landing page, account registration and login, business o
 - Purchase records and stock changes are written in a MongoDB transaction so they stay together. The MongoDB server must support transactions. MongoDB Atlas supports this; a standalone local MongoDB server may not.
 - The app stores weighted-average purchase cost when enough cost history is available. For older sales without known cost, Analytics reports incomplete cost coverage rather than guessing a profit figure.
 - Analytics is protected by a Premium subscription check. The API looks for an active Premium subscription record. There is no payment-provider checkout or in-app subscription purchase flow in this repository yet.
-- Payment provider values in `server/.env.example` are placeholders, not a working Paystack or Flutterwave integration. Receipt and invoice limits and storefront billing are not currently enforced through a payment flow.
+- Payment provider values in `server/.env.example` are placeholders, not a working Paystack or Flutterwave integration. Receipt limits and storefront billing are not currently enforced through a payment flow.
 - Image uploads require a Cloudinary cloud name and an unsigned upload preset in the frontend environment. Other app functions can be tested without configuring photo uploads.
 - The web manifest and icons are present, but this README does not claim offline operation. Install behavior depends on the browser and the deployed site's configuration.
 
@@ -49,7 +49,7 @@ The app also includes a landing page, account registration and login, business o
 
 - **Frontend:** React 18 displays the pages in the browser. Vite runs the development server and builds the files for deployment. React Router handles page navigation, and Axios sends requests to the API.
 - **Backend:** Node.js and Express receive requests, check access, and apply the application's business rules.
-- **Database:** MongoDB stores accounts, business details, products, purchases, sales, expenses, invoices, receipts, and related records. Mongoose is the library used by the server to work with MongoDB.
+- **Database:** MongoDB stores accounts, business details, products, purchases, sales, expenses, receipts, and related records. Mongoose is the library used by the server to work with MongoDB.
 - **Sign-in:** Passwords are hashed by the server. After a successful login, the browser sends a signed access token with protected API requests.
 - **Images:** Product images are uploaded from the browser to Cloudinary when the frontend Cloudinary settings are configured. The app stores the resulting image URL with the product.
 
@@ -147,9 +147,9 @@ Run these commands from the relevant folder.
 
 ## Main pages and API groups
 
-The browser pages include `/`, `/login`, `/register`, and `/onboarding`; the signed-in workspace includes `/dashboard`, `/products`, `/purchases`, `/sales`, `/customers`, `/receipts`, `/invoices`, `/expenses`, `/analytics`, `/storefront`, and `/settings`. The public receipt, invoice, and storefront views use a receipt token, invoice token, or storefront slug. Most workspace pages require the user to sign in and finish business setup.
+The browser pages include `/`, `/login`, `/register`, and `/onboarding`; the signed-in workspace includes `/dashboard`, `/products`, `/purchases`, `/sales`, `/customers`, `/receipts`, `/expenses`, `/analytics`, `/activity`, `/storefront`, and `/settings`. The public receipt and storefront views use a receipt token or storefront slug. Most workspace pages require the user to sign in and finish business setup.
 
-The API is served under `/api`. Its main groups are `/auth`, `/business`, `/products`, `/purchases`, `/sales`, `/customers`, `/receipts`, `/invoices`, `/expenses`, `/analytics`, and `/storefront`. The basic health check is `/api/health`.
+The API is served under `/api`. Its main groups are `/auth`, `/business`, `/products`, `/purchases`, `/sales`, `/customers`, `/receipts`, `/expenses`, `/analytics`, and `/storefront`. The basic health check is `/api/health`.
 
 ## Project map
 

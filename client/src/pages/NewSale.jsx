@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
@@ -8,8 +8,6 @@ import Loader from "../components/common/Loader.jsx";
 const NewSale = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
-  const fromInvoiceId = searchParams.get("fromInvoice");
 
   const [products, setProducts] = useState([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
@@ -17,9 +15,6 @@ const NewSale = () => {
   const [selectedCustomerId, setSelectedCustomerId] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [prefillNote, setPrefillNote] = useState("");
-  const [skippedItems, setSkippedItems] = useState([]);
-  const [blockedInvoiceItems, setBlockedInvoiceItems] = useState([]);
 
   const [customerName, setCustomerName] = useState("");
   const [selectedProductId, setSelectedProductId] = useState("");
@@ -39,46 +34,6 @@ const NewSale = () => {
           // fine to continue without saved customers — walk-in name still works
         }
 
-        if (fromInvoiceId) {
-          const invRes = await api.get(`/invoices/${fromInvoiceId}`);
-          const invoice = invRes.data.invoice;
-          setCustomerName(invoice.customerName);
-
-          const matched = [];
-          const skipped = [];
-          const blocked = [];
-          invoice.items.forEach((item) => {
-            // Only items tied to a real product in the catalog can be pre-filled —
-            // a custom line item on an invoice (e.g. a service) has nothing to deduct stock from.
-            const product =
-              item.productId &&
-              data.products.find((p) => p._id === item.productId);
-            const stillExists = Boolean(
-              product &&
-              typeof product.price === "number" &&
-              Number.isFinite(product.price) &&
-              product.price >= 0 &&
-              product.quantity >= item.quantity,
-            );
-            if (stillExists) {
-              matched.push({
-                productId: item.productId,
-                name: item.name,
-                price: item.price,
-                quantity: item.quantity,
-              });
-            } else {
-              skipped.push(item.name);
-              if (item.productId) blocked.push(item.name);
-            }
-          });
-          setCart(matched);
-          setSkippedItems(skipped);
-          setBlockedInvoiceItems(blocked);
-          setPrefillNote(
-            `Pre-filled from the invoice you just marked paid for ${invoice.customerName}. Review before recording.`,
-          );
-        }
       } catch (err) {
         setError(err.response?.data?.message || "Could not load products");
       } finally {
@@ -87,7 +42,7 @@ const NewSale = () => {
     };
     loadProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromInvoiceId]);
+  }, []);
 
   const handleAddToCart = () => {
     if (!selectedProductId || selectedQty < 1) return;
@@ -141,15 +96,13 @@ const NewSale = () => {
       const { data } = await api.post("/sales", {
         customerId: selectedCustomerId || undefined,
         customerName: customerName || undefined,
-        invoiceId: fromInvoiceId || undefined,
-        items: cart.map(({ productId, quantity, price }) => ({
+        items: cart.map(({ productId, quantity }) => ({
           productId,
           quantity,
-          ...(fromInvoiceId ? { invoicePrice: Number(price) } : {}),
         })),
       });
       navigate(`/receipt/${data.receipt.token}`, {
-        state: { from: location.state?.from || "/sales/new" },
+        state: { from: location.state?.from || "/sales" },
       });
     } catch (err) {
       setError(
@@ -196,32 +149,6 @@ const NewSale = () => {
       {error && (
         <div className="mb-4 rounded-md bg-red-50 border border-red-200 text-danger text-sm px-3 py-2">
           {error}
-        </div>
-      )}
-
-      {prefillNote && (
-        <div className="mb-4 rounded-md bg-brand-light border border-brand/30 text-brand-dark text-sm px-3 py-2">
-          {prefillNote}
-        </div>
-      )}
-
-      {skippedItems.length > 0 && (
-        <div className="mb-4 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-sm px-3 py-2">
-          These invoice items could not be added to the sale because they are
-          not priced catalogue products:{" "}
-          <strong>{skippedItems.join(", ")}</strong>
-        </div>
-      )}
-
-      {blockedInvoiceItems.length > 0 && (
-        <div
-          role="alert"
-          className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger"
-        >
-          This invoice cannot be recorded as a sale until its linked products
-          are priced and have enough stock:{" "}
-          <strong>{blockedInvoiceItems.join(", ")}</strong>. The invoice remains
-          paid; resolve the inventory issue before retrying.
         </div>
       )}
 
@@ -354,7 +281,7 @@ const NewSale = () => {
         <Button
           onClick={handleSubmit}
           disabled={
-            submitting || cart.length === 0 || blockedInvoiceItems.length > 0
+            submitting || cart.length === 0
           }
         >
           {submitting ? "Recording sale..." : "Record Sale"}

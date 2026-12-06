@@ -1,6 +1,5 @@
 import Customer from "../models/Customer.js";
 import Sale from "../models/Sale.js";
-import Invoice from "../models/Invoice.js";
 import Receipt from "../models/Receipt.js";
 
 const requireBusiness = (req, res) => {
@@ -42,7 +41,7 @@ export const getCustomers = async (req, res) => {
   }
 };
 
-// GET /api/customers/:id — includes purchase history (sales + invoices)
+// GET /api/customers/:id — includes the customer's sales history
 export const getCustomer = async (req, res) => {
   try {
     const businessId = requireBusiness(req, res);
@@ -53,10 +52,7 @@ export const getCustomer = async (req, res) => {
       return res.status(404).json({ success: false, message: "Customer not found" });
     }
 
-    const [sales, invoices] = await Promise.all([
-      Sale.find({ businessId, customerId: customer._id }).sort({ createdAt: -1 }),
-      Invoice.find({ businessId, customerId: customer._id }).sort({ createdAt: -1 }),
-    ]);
+    const sales = await Sale.find({ businessId, customerId: customer._id }).sort({ createdAt: -1 });
 
     // Sales don't carry their own shareable link — a Receipt is a separate record
     // that points back at a sale. Look up each sale's receipt token so the customer's
@@ -81,7 +77,7 @@ export const getCustomer = async (req, res) => {
       };
     });
 
-    res.json({ success: true, customer, sales: salesWithReceiptToken, invoices });
+    res.json({ success: true, customer, sales: salesWithReceiptToken });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

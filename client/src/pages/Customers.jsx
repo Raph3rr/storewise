@@ -74,7 +74,7 @@ const Customers = () => {
           <p className="section-label">Customer records</p>
           <h1 className="page-title mt-2">Customers</h1>
           <p className="page-subtitle">
-            Keep customer details together and review their sales and invoices.
+            Keep customer details together and review their sales history.
           </p>
         </div>
         <Button onClick={openModal} className="shrink-0">

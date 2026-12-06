@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
 import DashboardContentSkeleton from "../components/dashboard/DashboardContentSkeleton.jsx";
 import Button from "../components/common/Button.jsx";
+import { buildActivityFeed } from "../utils/activity.js";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
 const isSameDay = (a, b) =>
@@ -15,16 +16,26 @@ const Dashboard = () => {
   const { user } = useAuth();
   const [business, setBusiness] = useState(null);
   const [sales, setSales] = useState([]);
+  const [purchases, setPurchases] = useState([]);
+  const [expenses, setExpenses] = useState([]);
   const [lowStockProducts, setLowStockProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     const load = async () => {
-      const [businessRes, salesRes, productsRes] = await Promise.allSettled([
+      const [
+        businessRes,
+        salesRes,
+        productsRes,
+        purchasesRes,
+        expensesRes,
+      ] = await Promise.allSettled([
         api.get("/business"),
         api.get("/sales"),
         api.get("/products"),
+        api.get("/purchases"),
+        api.get("/expenses"),
       ]);
       let threshold = 5;
       if (businessRes.status === "fulfilled") {
@@ -39,6 +50,10 @@ const Dashboard = () => {
           salesRes.reason?.response?.data?.message ||
             "Sales could not be loaded.",
         );
+      if (purchasesRes.status === "fulfilled")
+        setPurchases(purchasesRes.value.data.purchases || []);
+      if (expensesRes.status === "fulfilled")
+        setExpenses(expensesRes.value.data.expenses || []);
       if (productsRes.status === "fulfilled") {
         setLowStockProducts(
           (productsRes.value.data.products || []).filter(
@@ -68,9 +83,11 @@ const Dashboard = () => {
       );
     })
     .reduce((sum, sale) => sum + Number(sale.total || 0), 0);
-  const recentSales = [...sales]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 5);
+  const recentActivities = buildActivityFeed({
+    sales,
+    purchases,
+    expenses,
+  }).slice(0, 5);
 
   if (loading) return <DashboardContentSkeleton />;
 
@@ -143,46 +160,39 @@ const Dashboard = () => {
           <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
             <div>
               <p className="section-label">Recent activity</p>
-              <h2 className="mt-1 text-lg font-semibold">Recent sales</h2>
+              <h2 className="mt-1 text-lg font-semibold">Business activity</h2>
             </div>
             <Link
-              to="/sales"
+              to="/activity"
               className="text-sm font-medium text-brand hover:underline"
             >
               View all
             </Link>
           </div>
-          {recentSales.length === 0 ? (
+          {recentActivities.length === 0 ? (
             <div className="px-5 py-8 text-sm text-gray-500">
-              No sales yet.{" "}
-              <Link
-                to="/sales/new"
-                className="font-medium text-brand hover:underline"
-              >
-                Record your first sale
-              </Link>
-              .
+              No activity recorded yet.
             </div>
           ) : (
             <ul className="divide-y divide-gray-100">
-              {recentSales.map((sale) => (
-                <li
-                  key={sale._id}
-                  className="flex items-center justify-between gap-4 px-5 py-3.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-gray-800">
-                      {sale.customerName || "Walk-in customer"}
-                    </p>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {new Date(sale.createdAt).toLocaleDateString()} ·{" "}
-                      {sale.items?.length || 0} item
-                      {sale.items?.length === 1 ? "" : "s"}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold text-gray-800">
-                    {money(sale.total)}
-                  </span>
+              {recentActivities.map((activity) => (
+                <li key={activity.id}>
+                  <Link
+                    to={activity.to}
+                    className="flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-gray-50"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-gray-800">
+                        {activity.title} · {activity.description}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-500">
+                        {activity.date.toLocaleDateString()} · {activity.detail}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-semibold text-gray-800">
+                      {money(activity.amount)}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>

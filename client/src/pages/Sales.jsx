@@ -34,7 +34,7 @@ const Sales = () => {
           </p>
         </div>
         <Link to="/sales/new" className="shrink-0">
-          <Button>+ New Sale</Button>
+          <Button>Record New Sale</Button>
         </Link>
       </header>
       {error && (

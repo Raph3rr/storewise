@@ -14,6 +14,8 @@ const Products = () => {
   const [threshold, setThreshold] = useState(5);
   const [thresholdInput, setThresholdInput] = useState("5");
   const [savingThreshold, setSavingThreshold] = useState(false);
+  const [productToDelete, setProductToDelete] = useState(null);
+  const [deletingProduct, setDeletingProduct] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
@@ -44,13 +46,27 @@ const Products = () => {
     loadAll();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this product? This cannot be undone.")) return;
+  const handleDelete = (product) => {
+    setProductToDelete(product);
+  };
+
+  const confirmDelete = async () => {
+    if (!productToDelete || deletingProduct) return;
+
+    setDeletingProduct(true);
     try {
-      await api.delete(`/products/${id}`);
-      setProducts((prev) => prev.filter((product) => product._id !== id));
+      await api.delete(`/products/${productToDelete._id}`);
+      setProducts((prev) =>
+        prev.filter((product) => product._id !== productToDelete._id),
+      );
+      setProductToDelete(null);
     } catch (err) {
-      window.alert(err.response?.data?.message || "Could not delete product.");
+      setError(
+        err.response?.data?.message || "Could not delete this product.",
+      );
+      setProductToDelete(null);
+    } finally {
+      setDeletingProduct(false);
     }
   };
 
@@ -166,20 +182,20 @@ const Products = () => {
         </div>
       )}
 
-      <div className="mb-4 grid grid-cols-[minmax(0,11fr)_minmax(0,9fr)] gap-2">
+      <div className="mb-4 grid grid-cols-[minmax(0,55fr)_minmax(0,45fr)] gap-2 sm:gap-3">
         <input
           type="search"
           aria-label="Search products"
           placeholder="Search products or categories"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="w-full min-w-0 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+          className="min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
         />
         <select
           aria-label="Filter products"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
-          className="w-full min-w-0 rounded-md border border-gray-300 bg-white px-2 py-2 text-sm"
+          className="min-w-0 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
         >
           <option value="all">All products</option>
           <option value="low">Low stock</option>
@@ -298,7 +314,7 @@ const Products = () => {
                           </Link>
                           <button
                             type="button"
-                            onClick={() => handleDelete(product._id)}
+                            onClick={() => handleDelete(product)}
                             className={`${actionClass} border-red-200 bg-white text-danger focus-visible:outline-red-500`}
                           >
                             Delete
@@ -311,6 +327,82 @@ const Products = () => {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {productToDelete && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 py-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !deletingProduct) {
+              setProductToDelete(null);
+            }
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-product-title"
+            aria-describedby="delete-product-description"
+            className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-5 shadow-2xl sm:p-6"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-danger">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-5 w-5"
+                  aria-hidden="true"
+                >
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14H5L4 6" />
+                  <path d="M9 6V4h6v2" />
+                  <path d="M10 11v5M14 11v5" />
+                </svg>
+              </div>
+              <div className="min-w-0">
+                <h2
+                  id="delete-product-title"
+                  className="text-lg font-semibold text-gray-900"
+                >
+                  Delete product?
+                </h2>
+                <p
+                  id="delete-product-description"
+                  className="mt-1 text-sm leading-6 text-gray-600"
+                >
+                  You are about to remove <strong className="font-semibold text-gray-900">{productToDelete.name}</strong> from your active product catalogue. This action cannot be undone.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 rounded-lg bg-[#F3F7FB] px-3 py-3 text-sm leading-5 text-[#244B78]">
+              Its existing purchase history, sales records and receipts will remain available.
+            </div>
+
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setProductToDelete(null)}
+                disabled={deletingProduct}
+                className="inline-flex min-h-10 items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={deletingProduct}
+                className="inline-flex min-h-10 items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {deletingProduct ? "Deleting..." : "Delete Product"}
+              </button>
+            </div>
+          </section>
         </div>
       )}
     </div>

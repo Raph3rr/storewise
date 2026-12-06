@@ -19,13 +19,13 @@ const settingsLinks = [
     to: "/settings/business",
     title: "Business Details",
     description:
-      "Name, category, contact info, and address — shown on your receipts and invoices.",
+      "Name, category, contact info, and address — shown on your receipts.",
   },
   {
     to: "/settings/receipts",
     title: "Receipt Branding",
     description:
-      "Customize the footer message shown on your shared receipts and invoices.",
+      "Customize the footer message shown on your shared receipts.",
   },
   {
     to: "/settings/account",

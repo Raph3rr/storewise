@@ -1,6 +1,7 @@
 import Business from "../models/Business.js";
 import User from "../models/User.js";
 import { slugify } from "../utils/slugify.js";
+import { hasPremiumAccess } from "../utils/subscriptionAccess.js";
 
 // POST /api/business  (protected) — create the business during onboarding
 export const createBusiness = async (req, res) => {
@@ -67,6 +68,23 @@ export const getBusiness = async (req, res) => {
 // PUT /api/business  (protected)
 export const updateBusiness = async (req, res) => {
   try {
+    // Prevent bypassing the dedicated Premium storefront toggle endpoint by
+    // attempting to change storefrontEnabled through the general business API.
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, "storefrontEnabled")) {
+      const currentBusiness = await Business.findOne({ ownerId: req.user._id }).select("_id");
+      const premium = currentBusiness && await hasPremiumAccess({
+        businessId: currentBusiness._id,
+        userEmail: req.user.email,
+      });
+      if (!premium) {
+        return res.status(403).json({
+          success: false,
+          code: "PREMIUM_REQUIRED",
+          message: "Storefront is available to Premium workspaces.",
+        });
+      }
+    }
+
     const business = await Business.findOneAndUpdate({ ownerId: req.user._id }, req.body, {
       new: true,
       runValidators: true,

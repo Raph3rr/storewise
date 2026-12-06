@@ -1,9 +1,18 @@
 import { Router } from "express";
-import { getStorefront } from "../controllers/storefrontController.js";
+import {
+  getStorefront,
+  getStorefrontAccess,
+  toggleStorefront,
+} from "../controllers/storefrontController.js";
+import { protect } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
-// Entirely public — no protect middleware anywhere on this router.
+// Owner-only management endpoints. Keep these before the public /:slug route.
+router.get("/manage/access", protect, getStorefrontAccess);
+router.put("/manage/toggle", protect, toggleStorefront);
+
+// Public visitor endpoint; controller enforces Premium + storefront ON.
 router.get("/:slug", getStorefront);
 
 export default router;

@@ -75,7 +75,7 @@ const Onboarding = () => {
             Put your business details in one place.
           </h2>
           <p className="mt-4 max-w-md text-sm leading-6 text-gray-600 xl:text-base">
-            These details appear on your receipts and invoices. You can update
+            These details appear on your receipts. You can update
             them later in Settings.
           </p>
           <img
@@ -99,7 +99,7 @@ const Onboarding = () => {
             Set up your business
           </h1>
           <p className="mb-5 text-sm leading-5 text-gray-600 lg:mb-6">
-            This information appears on your receipts and invoices. You can
+            This information appears on your receipts. You can
             change it later in Settings.
           </p>
 

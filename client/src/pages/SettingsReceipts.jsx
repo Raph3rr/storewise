@@ -73,7 +73,7 @@ const SettingsReceipts = () => {
       </Link>
       <h1 className="text-xl font-semibold mt-3 mb-1">Receipt Branding</h1>
       <p className="text-sm text-gray-500 mb-6">
-        Choose which business details appear on receipts and invoices you share.
+        Choose which business details appear on receipts you share.
       </p>
 
       {error && (

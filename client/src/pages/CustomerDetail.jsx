@@ -12,7 +12,6 @@ const CustomerDetail = () => {
 
   const [customer, setCustomer] = useState(null);
   const [sales, setSales] = useState([]);
-  const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -32,7 +31,6 @@ const CustomerDetail = () => {
       const { data } = await api.get(`/customers/${id}`);
       setCustomer(data.customer);
       setSales(data.sales);
-      setInvoices(data.invoices);
     } catch (err) {
       setError(err.response?.data?.message || "Could not load customer");
     } finally {
@@ -140,33 +138,6 @@ const CustomerDetail = () => {
               </span>
               <span className="font-medium">
                 ₦{Number(s.total).toLocaleString()}
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <h2 className="text-sm font-semibold text-gray-700 mb-3">
-        Invoice History
-      </h2>
-      {invoices.length === 0 ? (
-        <p className="text-gray-400 text-sm">
-          No invoices for this customer yet.
-        </p>
-      ) : (
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-          {invoices.map((inv) => (
-            <Link
-              key={inv._id}
-              to={`/invoice/${inv.token}`}
-              state={{ from: `/customers/${id}` }}
-              className="flex items-center justify-between px-4 py-3 border-b border-gray-100 last:border-0 text-sm"
-            >
-              <span>
-                {new Date(inv.createdAt).toLocaleDateString()} · {inv.status}
-              </span>
-              <span className="font-medium">
-                ₦{Number(inv.total).toLocaleString()}
               </span>
             </Link>
           ))}

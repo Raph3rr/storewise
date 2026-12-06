@@ -1,7 +1,6 @@
 import Sale from "../models/Sale.js";
 import Product from "../models/Product.js";
 import Receipt from "../models/Receipt.js";
-import Invoice from "../models/Invoice.js";
 
 const saleForResponse = (sale) => {
   const record = typeof sale.toObject === "function" ? sale.toObject() : sale;
@@ -34,27 +33,7 @@ export const createSale = async (req, res) => {
     const businessId = requireBusiness(req, res);
     if (!businessId) return;
 
-    const { customerId, customerName, items, invoiceId } = req.body || {};
-
-    let invoice = null;
-    const invoiceQuantities = new Map();
-    if (invoiceId !== undefined) {
-      if (typeof invoiceId !== "string" || !/^[a-f\d]{24}$/i.test(invoiceId)) {
-        return res.status(400).json({ success: false, message: "Invalid invoice reference" });
-      }
-      invoice = await Invoice.findOne({ _id: invoiceId, businessId });
-      if (!invoice) {
-        return res.status(404).json({ success: false, message: "Invoice not found" });
-      }
-      if (invoice.status !== "paid") {
-        return res.status(400).json({ success: false, message: "Mark the invoice paid before recording its sale" });
-      }
-      for (const line of invoice.items) {
-        if (!line.productId || !Number.isFinite(line.price) || line.price < 0) continue;
-        const key = `${line.productId.toString()}:${line.price}`;
-        invoiceQuantities.set(key, (invoiceQuantities.get(key) || 0) + line.quantity);
-      }
-    }
+    const { customerId, customerName, items } = req.body || {};
 
     if (!Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ success: false, message: "At least one item is required" });
@@ -93,23 +72,7 @@ export const createSale = async (req, res) => {
         });
       }
 
-      let salePrice = product.price;
-      const invoicePrice = item.invoicePrice;
-      if (invoice) {
-        if (typeof invoicePrice !== "number" || !Number.isFinite(invoicePrice) || invoicePrice < 0) {
-          return res.status(400).json({ success: false, message: "Each invoice sale item must include its valid invoice price" });
-        }
-        const snapshotKey = `${product._id.toString()}:${invoicePrice}`;
-        const remainingInvoiceQuantity = invoiceQuantities.get(snapshotKey);
-        if (remainingInvoiceQuantity === undefined) {
-          return res.status(400).json({ success: false, message: "Sale item does not match a product line on the paid invoice" });
-        }
-        if (quantity > remainingInvoiceQuantity) {
-          return res.status(400).json({ success: false, message: "Sale quantity exceeds the quantity on the paid invoice" });
-        }
-        salePrice = invoicePrice;
-        invoiceQuantities.set(snapshotKey, remainingInvoiceQuantity - quantity);
-      }
+      const salePrice = product.price;
 
       resolvedItems.push({
         productId: product._id,
@@ -124,10 +87,6 @@ export const createSale = async (req, res) => {
           ? Number((product.weightedAverageCost * quantity).toFixed(2))
           : null,
       });
-    }
-
-    if (invoice && [...invoiceQuantities.values()].some((remainingQuantity) => remainingQuantity !== 0)) {
-      return res.status(400).json({ success: false, message: "Sale items must include the full product quantities listed on the paid invoice" });
     }
 
     const total = resolvedItems.reduce((sum, item) => sum + item.subtotal, 0);

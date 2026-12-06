@@ -3,7 +3,7 @@ import Expense from "../models/Expense.js";
 import Product from "../models/Product.js";
 import Purchase from "../models/Purchase.js";
 import Sale from "../models/Sale.js";
-import Subscription from "../models/Subscription.js";
+import { hasPremiumAccess } from "../utils/subscriptionAccess.js";
 import { addCalendarDay, buildAnalyticsReport, isDateOnly, startOfDayInTimeZone } from "../utils/analyticsMath.js";
 
 const requireBusiness = (req, res) => {
@@ -14,22 +14,6 @@ const requireBusiness = (req, res) => {
   return req.user.businessId;
 };
 
-const hasPremiumAccess = async (businessId, userEmail) => {
-  const email = typeof userEmail === "string" ? userEmail.trim().toLowerCase() : "";
-  const testPremiumEmails = (process.env.PREMIUM_TEST_EMAILS || "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (email && testPremiumEmails.includes(email)) return true;
-
-  return Boolean(await Subscription.exists({
-    businessId,
-    plan: "premium",
-    status: "active",
-    $or: [{ currentPeriodEnd: null }, { currentPeriodEnd: { $gt: new Date() } }],
-  }));
-};
 
 // GET /api/analytics?from=YYYY-MM-DD&to=YYYY-MM-DD&timeZone=IANA_ZONE
 export const getAnalytics = async (req, res) => {
@@ -37,7 +21,7 @@ export const getAnalytics = async (req, res) => {
     const businessId = requireBusiness(req, res);
     if (!businessId) return;
 
-    if (!(await hasPremiumAccess(businessId, req.user.email))) {
+    if (!(await hasPremiumAccess({ businessId, userEmail: req.user.email }))) {
       return res.status(403).json({ success: false, code: "PREMIUM_REQUIRED", message: "Analytics is available to Premium workspaces." });
     }
 
