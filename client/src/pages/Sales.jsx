@@ -33,7 +33,7 @@ const Sales = () => {
             Review recorded sales and their details.
           </p>
         </div>
-        <Link to="/sales/new" className="shrink-0">
+        <Link to="/sales/new" state={{ from: "/sales" }} className="shrink-0">
           <Button>Record New Sale</Button>
         </Link>
       </header>
@@ -67,6 +67,7 @@ const Sales = () => {
             </p>
             <Link
               to="/sales/new"
+              state={{ from: "/sales" }}
               className="mt-4 inline-flex rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
             >
               Record your first sale

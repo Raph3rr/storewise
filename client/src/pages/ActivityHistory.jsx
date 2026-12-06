@@ -137,7 +137,7 @@ const ActivityHistory = () => {
             <Link
               key={activity.id}
               to={activity.to}
-              className="flex flex-col gap-2 px-4 py-4 transition hover:bg-gray-50 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+              className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

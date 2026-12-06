@@ -41,7 +41,7 @@ const Purchases = () => {
             Record stock you buy and review purchase costs over time.
           </p>
         </div>
-        <Link to="/purchases/new">
+        <Link to="/purchases/new" state={{ from: "/purchases" }}>
           <Button>Record purchase</Button>
         </Link>
       </div>
@@ -72,7 +72,7 @@ const Purchases = () => {
             Record a purchase to add a new product or increase stock for an
             existing one.
           </p>
-          <Link to="/purchases/new" className="mt-5 inline-flex">
+          <Link to="/purchases/new" state={{ from: "/purchases" }} className="mt-5 inline-flex">
             <Button>Record a purchase</Button>
           </Link>
         </div>

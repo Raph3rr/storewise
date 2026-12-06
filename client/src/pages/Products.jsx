@@ -125,7 +125,7 @@ const Products = () => {
             Your catalogue and current stock, kept in one place.
           </p>
         </div>
-        <Link to="/purchases/new">
+        <Link to="/purchases/new" state={{ from: "/products" }}>
           <Button>Record purchase</Button>
         </Link>
       </div>
@@ -168,7 +168,7 @@ const Products = () => {
             {lowStockProducts.length === 1 ? " is" : "s are"} at or below your
             low-stock threshold.
           </span>
-          <Link to="/purchases/new" className="font-semibold underline">
+          <Link to="/purchases/new" state={{ from: "/products" }} className="font-semibold underline">
             Record a purchase
           </Link>
         </div>
@@ -214,7 +214,7 @@ const Products = () => {
           <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
             Record a purchase to create a product and add its opening stock.
           </p>
-          <Link to="/purchases/new" className="mt-5 inline-flex">
+          <Link to="/purchases/new" state={{ from: "/products" }} className="mt-5 inline-flex">
             <Button>Record your first purchase</Button>
           </Link>
         </div>
@@ -302,6 +302,7 @@ const Products = () => {
                         <div className="flex flex-wrap justify-end gap-2">
                           <Link
                             to={`/purchases/new?productId=${product._id}`}
+                            state={{ from: "/products" }}
                             className={`${actionClass} border-gray-200 bg-white text-brand focus-visible:outline-brand`}
                           >
                             Restock

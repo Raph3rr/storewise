@@ -93,7 +93,7 @@ const NewSale = () => {
     setError("");
     setSubmitting(true);
     try {
-      const { data } = await api.post("/sales", {
+      await api.post("/sales", {
         customerId: selectedCustomerId || undefined,
         customerName: customerName || undefined,
         items: cart.map(({ productId, quantity }) => ({
@@ -101,9 +101,7 @@ const NewSale = () => {
           quantity,
         })),
       });
-      navigate(`/receipt/${data.receipt.token}`, {
-        state: { from: location.state?.from || "/sales" },
-      });
+      navigate("/sales");
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -289,7 +287,7 @@ const NewSale = () => {
         <Button
           type="button"
           variant="secondary"
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate(location.state?.from || "/sales")}
         >
           Cancel
         </Button>

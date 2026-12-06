@@ -107,10 +107,10 @@ const Dashboard = () => {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to="/sales/new">
+          <Link to="/sales/new" state={{ from: "/dashboard" }}>
             <Button>Record a sale</Button>
           </Link>
-          <Link to="/purchases/new">
+          <Link to="/purchases/new" state={{ from: "/dashboard" }}>
             <Button variant="secondary">Record a purchase</Button>
           </Link>
         </div>
@@ -179,7 +179,7 @@ const Dashboard = () => {
                 <li key={activity.id}>
                   <Link
                     to={activity.to}
-                    className="flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-gray-50"
+                    className="flex items-center justify-between gap-4 px-5 py-3.5"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-gray-800">
@@ -238,6 +238,7 @@ const Dashboard = () => {
                     </div>
                     <Link
                       to={`/purchases/new?productId=${product._id}`}
+                      state={{ from: "/dashboard" }}
                       className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-md border border-gray-300 bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand-dark transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                     >
                       Restock
