@@ -17,8 +17,15 @@ const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value ||
 
   return (
     <div className="grid min-w-0 items-center gap-5 sm:grid-cols-[180px_minmax(0,1fr)]">
+      <style>{`
+        @media (max-width: 639px) {
+          .donut-chart-visual text[font-size="21"] { font-size: 22.68px !important; }
+          .donut-chart-visual text[font-size="13.75"] { font-size: 14.85px !important; }
+          .donut-mobile-legend { font-size: 17.82px !important; }
+        }
+      `}</style>
       <div className="flex justify-center">
-        <svg className="h-40 w-40 max-w-full" viewBox="0 0 180 180" role="img" aria-label="Donut chart showing expenses by category">
+        <svg className="donut-chart-visual h-40 w-40 max-w-full" viewBox="0 0 180 180" role="img" aria-label="Donut chart showing expenses by category">
           <title>Expenses by category</title>
           <circle cx="90" cy="90" r={radius} fill="none" stroke="var(--sw-line)" strokeWidth="22" />
           {items.map((item, index) => {

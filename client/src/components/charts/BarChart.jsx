@@ -38,7 +38,14 @@ const BarChart = ({
 
   return (
     <div className="min-w-0">
-      <div className="mb-2 flex items-center gap-2 text-[16.5px] font-medium text-gray-600">
+      <style>{`
+        @media (max-width: 639px) {
+          .chart-visual text[font-size="12"] { font-size: 12.96px !important; }
+          .chart-visual text[font-size="11"] { font-size: 11.88px !important; }
+          .chart-mobile-legend { font-size: 17.82px !important; }
+        }
+      `}</style>
+      <div className="chart-mobile-legend mb-2 flex items-center gap-2 text-[16.5px] font-medium text-gray-600">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
         {valueLabel}
       </div>

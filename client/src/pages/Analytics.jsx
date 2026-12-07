@@ -202,7 +202,7 @@ const DonutChart = ({
   return (
     <div className="flex min-w-0 flex-col items-center">
       <svg
-        className="h-40 w-40 max-w-full"
+        className="chart-visual h-40 w-40 max-w-full"
         viewBox="0 0 180 180"
         role="img"
         aria-label={ariaLabel}
@@ -282,7 +282,7 @@ const DonutLegend = ({ items, formatValue }) => {
         return (
           <li
             key={item.label}
-            className="flex min-w-0 items-center justify-between gap-3 text-[15.5px]"
+            className="chart-mobile-legend flex min-w-0 items-center justify-between gap-3 text-[15.5px]"
           >
             <span className="flex min-w-0 items-center gap-2 text-gray-700">
               <span
@@ -465,6 +465,13 @@ const Analytics = () => {
 
   return (
     <div className="page-shell page-enter analytics-page">
+      <style>{`
+        @media (max-width: 639px) {
+          .analytics-page .chart-visual text[font-size="13"] { font-size: 14.04px !important; }
+          .analytics-page .chart-visual text[font-size="22"] { font-size: 23.76px !important; }
+          .analytics-page .chart-mobile-legend { font-size: 16.74px !important; }
+        }
+      `}</style>
       <div className="page-header">
         <div>
           <p className="section-label">Premium insights</p>
