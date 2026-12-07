@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const Storefront = () => {
   const [business, setBusiness] = useState(null);
@@ -69,7 +69,7 @@ const Storefront = () => {
     }
   };
 
-  if (loading) return <Loader label="Loading storefront..." />;
+  if (loading) return <PageSkeleton variant="storefront" />;
   if (error) return <div className="p-6 text-danger text-sm">{error}</div>;
 
   if (!premium) {

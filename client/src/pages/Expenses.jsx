@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import Input from "../components/common/Input.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
+import DonutChart from "../components/charts/DonutChart.jsx";
 import Modal from "../components/common/Modal.jsx";
 
 const CATEGORIES = [
@@ -41,11 +42,13 @@ const Expenses = () => {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [selectedYear, setSelectedYear] = useState(String(new Date().getFullYear()));
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [deletingExpenseId, setDeletingExpenseId] = useState(null);
 
   const load = async () => {
     setError("");
@@ -63,14 +66,30 @@ const Expenses = () => {
     load();
   }, []);
 
-  const currentMonth = localToday().slice(0, 7);
-  const monthExpenses = expenses.filter((item) =>
-    dateInputValue(item.expenseDate).startsWith(currentMonth),
+  const years = useMemo(() => {
+    const available = new Set([new Date().getFullYear()]);
+    expenses.forEach((item) => {
+      const year = Number(dateInputValue(item.expenseDate).slice(0, 4));
+      if (Number.isFinite(year)) available.add(year);
+    });
+    return [...available].sort((a, b) => b - a);
+  }, [expenses]);
+  const yearExpenses = expenses.filter((item) =>
+    dateInputValue(item.expenseDate).startsWith(`${selectedYear}-`),
   );
-  const monthTotal = monthExpenses.reduce(
+  const yearTotal = yearExpenses.reduce(
     (sum, item) => sum + Number(item.amount || 0),
     0,
   );
+  const expenseChartItems = Object.entries(
+    yearExpenses.reduce((groups, item) => {
+      const category = item.category || "Other";
+      groups[category] = (groups[category] || 0) + Number(item.amount || 0);
+      return groups;
+    }, {}),
+  )
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value);
   const visibleExpenses = useMemo(() => {
     const query = search.trim().toLowerCase();
     return expenses.filter((item) => {
@@ -85,6 +104,8 @@ const Expenses = () => {
       );
     });
   }, [expenses, search, categoryFilter]);
+
+  if (loading) return <PageSkeleton variant="expenses" />;
 
   const openNew = () => {
     setEditing(null);
@@ -154,6 +175,7 @@ const Expenses = () => {
       )
     )
       return;
+    setDeletingExpenseId(expense._id);
     try {
       await api.delete(`/expenses/${expense._id}`);
       setExpenses((current) =>
@@ -161,11 +183,13 @@ const Expenses = () => {
       );
     } catch (err) {
       window.alert(err.response?.data?.message || "Could not delete expense.");
+    } finally {
+      setDeletingExpenseId(null);
     }
   };
 
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <div className="page-header">
         <div>
           <p className="section-label">Operating costs</p>
@@ -186,23 +210,37 @@ const Expenses = () => {
         </div>
       )}
 
-      <section
-        className="mb-5 grid gap-3 sm:grid-cols-2"
-        aria-label="Expense summary"
-      >
-        <article className="dashboard-metric-card dashboard-metric-card--highlight">
-          <p className="dashboard-metric-label">Expenses this month</p>
-          <p className="dashboard-metric-value">{money(monthTotal)}</p>
-          <p className="dashboard-metric-hint">
-            {monthExpenses.length} record{monthExpenses.length === 1 ? "" : "s"}{" "}
-            this month
-          </p>
-        </article>
-        <article className="dashboard-metric-card">
-          <p className="dashboard-metric-label">All records</p>
-          <p className="dashboard-metric-value">{expenses.length}</p>
-          <p className="dashboard-metric-hint">Business operating expenses</p>
-        </article>
+      <section className="mb-5" aria-label="Expense summary">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="section-label">Expense overview</p>
+            <h2 className="mt-1 text-base font-semibold">Spending summary</h2>
+          </div>
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            Year
+            <select
+              aria-label="Select expense year"
+              value={selectedYear}
+              onChange={(event) => setSelectedYear(event.target.value)}
+              className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+            >
+              {years.map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="summary-strip grid grid-cols-2">
+          <div className="summary-item"><p className="summary-label">Total expenses</p><p className="summary-value">{money(yearTotal)}</p><p className="summary-hint">Operating costs in {selectedYear}</p></div>
+          <div className="summary-item"><p className="summary-label">Expense records</p><p className="summary-value">{yearExpenses.length.toLocaleString()}</p><p className="summary-hint">Recorded entries</p></div>
+        </div>
+      </section>
+
+      <section className="surface-card mb-5 p-4 sm:p-5" aria-label="Expense categories">
+        <p className="section-label">Expense breakdown</p>
+        <h2 className="mt-1 text-base font-semibold">Where your money goes</h2>
+        <p className="mt-1 text-xs text-gray-500">Spending by category for {selectedYear}.</p>
+        <div className="mt-4">
+          <DonutChart items={expenseChartItems} formatValue={money} />
+        </div>
       </section>
 
       <div className="mb-4 grid grid-cols-[minmax(0,11fr)_minmax(0,9fr)] gap-2">
@@ -229,9 +267,7 @@ const Expenses = () => {
         </select>
       </div>
 
-      {loading ? (
-        <Loader label="Loading expenses..." />
-      ) : expenses.length === 0 ? (
+      {expenses.length === 0 ? (
         <div className="surface-card px-5 py-12 text-center">
           <h2 className="text-lg font-semibold">No expenses recorded yet</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
@@ -286,9 +322,13 @@ const Expenses = () => {
                         <button
                           type="button"
                           onClick={() => handleDelete(expense)}
-                          className="inline-flex min-h-9 items-center justify-center rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger"
+                          disabled={deletingExpenseId === expense._id}
+                          className="inline-flex min-h-9 items-center justify-center rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Delete
+                          {deletingExpenseId === expense._id && (
+                            <span aria-hidden="true" className="mr-2 h-3.5 w-3.5 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
+                          )}
+                          {deletingExpenseId === expense._id ? "Deleting..." : "Delete"}
                         </button>
                       </div>
                     </td>
@@ -379,12 +419,12 @@ const Expenses = () => {
             />
           </div>
           <div className="flex flex-wrap gap-3 pt-1">
-            <Button type="submit" disabled={submitting}>
-              {submitting
-                ? "Saving..."
-                : editing
-                  ? "Save changes"
-                  : "Save expense"}
+            <Button
+              type="submit"
+              loading={submitting}
+              loadingLabel={editing ? "Saving changes..." : "Saving expense..."}
+            >
+              {editing ? "Save changes" : "Save expense"}
             </Button>
             <Button
               type="button"

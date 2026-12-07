@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api.js";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 import { buildActivityFeed } from "../utils/activity.js";
 
 const filters = [
@@ -73,8 +73,10 @@ const ActivityHistory = () => {
       ? activities
       : activities.filter((activity) => activity.type === filter);
 
+  if (loading) return <PageSkeleton variant="activity" />;
+
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <div className="page-header">
         <div>
           <p className="section-label">Business records</p>
@@ -118,11 +120,7 @@ const ActivityHistory = () => {
         </div>
       )}
 
-      {loading ? (
-        <div className="surface-card p-6">
-          <Loader label="Loading activity..." />
-        </div>
-      ) : visibleActivities.length === 0 ? (
+      {visibleActivities.length === 0 ? (
         <div className="surface-card px-5 py-12 text-center">
           <h2 className="font-semibold text-gray-800">
             {filter === "all" ? "No activity recorded yet" : "No matching activity"}

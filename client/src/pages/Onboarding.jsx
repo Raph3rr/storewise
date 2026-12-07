@@ -241,10 +241,11 @@ const Onboarding = () => {
             <div className="lg:col-span-2">
               <Button
                 type="submit"
-                disabled={submitting}
+                loading={submitting}
+                loadingLabel="Saving setup..."
                 className="mt-1 w-full py-2.5 sm:w-auto sm:min-w-40"
               >
-                {submitting ? "Saving..." : "Finish setup"}
+                Finish setup
               </Button>
             </div>
           </form>

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const NewSale = () => {
   const navigate = useNavigate();
@@ -112,7 +112,7 @@ const NewSale = () => {
     }
   };
 
-  if (loadingProducts) return <Loader label="Loading products..." />;
+  if (loadingProducts) return <PageSkeleton variant="form" />;
 
   const saleableProducts = products.filter(
     (product) =>
@@ -278,11 +278,11 @@ const NewSale = () => {
       <div className="flex gap-3 mt-6">
         <Button
           onClick={handleSubmit}
-          disabled={
-            submitting || cart.length === 0
-          }
+          disabled={cart.length === 0}
+          loading={submitting}
+          loadingLabel="Recording sale..."
         >
-          {submitting ? "Recording sale..." : "Record Sale"}
+          Record Sale
         </Button>
         <Button
           type="button"

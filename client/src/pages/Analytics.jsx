@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
+import BarChart from "../components/charts/BarChart.jsx";
 
 const localDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -22,14 +23,12 @@ const formatDay = (value) =>
     timeZone: "UTC",
   }).format(new Date(`${value}T00:00:00.000Z`));
 
-const MetricCard = ({ label, value, hint, highlight = false }) => (
-  <article
-    className={`dashboard-metric-card ${highlight ? "dashboard-metric-card--highlight" : ""}`}
-  >
-    <p className="dashboard-metric-label">{label}</p>
-    <p className="dashboard-metric-value">{value}</p>
-    <p className="dashboard-metric-hint">{hint}</p>
-  </article>
+const MetricCard = ({ label, value, hint }) => (
+  <div className="summary-item min-w-0">
+    <p className="summary-label">{label}</p>
+    <p className="summary-value">{value}</p>
+    {hint ? <p className="summary-hint">{hint}</p> : null}
+  </div>
 );
 
 const CHART_COLORS = [
@@ -448,9 +447,24 @@ const Analytics = () => {
     { label: "Low stock", value: lowStockCount },
     { label: "Out of stock", value: outOfStockCount },
   ];
+  const purchaseMonths = new Map();
+  (report?.trends || []).forEach((item) => {
+    const date = new Date(`${item.date}T00:00:00.000Z`);
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+    const label = date.toLocaleDateString(undefined, { month: "short", year: "2-digit", timeZone: "UTC" });
+    purchaseMonths.set(key, {
+      label,
+      value: (purchaseMonths.get(key)?.value || 0) + Number(item.purchaseSpend || 0),
+    });
+  });
+  const purchaseTrendData = [...purchaseMonths.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, value]) => value);
+
+  if (loading) return <PageSkeleton variant="analytics" />;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <div className="page-header">
         <div>
           <p className="section-label">Premium insights</p>
@@ -462,8 +476,7 @@ const Analytics = () => {
         </div>
       </div>
 
-      {loading && <Loader label="Loading analytics..." />}
-      {!loading && locked && (
+      {locked && (
         <section
           className="surface-card p-5 sm:p-6"
           aria-labelledby="premium-analytics-title"
@@ -508,23 +521,10 @@ const Analytics = () => {
               aria-hidden="true"
               className="pointer-events-none select-none blur-[3px] opacity-70"
             >
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="dashboard-metric-card">
-                  <p className="dashboard-metric-label">Revenue</p>
-                  <p className="dashboard-metric-value">—</p>
-                </div>
-                <div className="dashboard-metric-card">
-                  <p className="dashboard-metric-label">Cost of goods sold</p>
-                  <p className="dashboard-metric-value">—</p>
-                </div>
-                <div className="dashboard-metric-card">
-                  <p className="dashboard-metric-label">Gross profit</p>
-                  <p className="dashboard-metric-value">—</p>
-                </div>
-                <div className="dashboard-metric-card">
-                  <p className="dashboard-metric-label">Net profit</p>
-                  <p className="dashboard-metric-value">—</p>
-                </div>
+              <div className="summary-strip grid grid-cols-2 sm:grid-cols-4">
+                {[["Revenue", "—"], ["Cost of goods sold", "—"], ["Gross profit", "—"], ["Net profit", "—"]].map(([label, value]) => (
+                  <div className="summary-item" key={label}><p className="summary-label">{label}</p><p className="summary-value">{value}</p></div>
+                ))}
               </div>
               <div className="mt-3 h-24 rounded-md border border-gray-200 bg-white" />
             </div>
@@ -537,7 +537,7 @@ const Analytics = () => {
           </div>
         </section>
       )}
-      {!loading && error && (
+      {error && (
         <div
           role="alert"
           className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger"
@@ -546,7 +546,7 @@ const Analytics = () => {
         </div>
       )}
 
-      {!loading && report && (
+      {report && (
         <>
           <form
             onSubmit={handleRangeSubmit}
@@ -628,7 +628,7 @@ const Analytics = () => {
           )}
 
           <section
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
+            className="summary-strip grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5"
             aria-label="Financial summary"
           >
             <MetricCard
@@ -665,6 +665,33 @@ const Analytics = () => {
             {report.metrics.purchasesCount === 1 ? "" : "s"}. Purchase spend is
             shown separately and is not subtracted as COGS.
           </div>
+          <section className="surface-card mt-4 p-4 sm:p-5" aria-labelledby="business-overview-title">
+            <p className="section-label">In plain language</p>
+            <h2 id="business-overview-title" className="mt-1 text-base font-semibold">Your business overview</h2>
+            <p className="mt-3 text-sm leading-6 text-gray-700">
+              Between {formatDay(report.period.from)} and {formatDay(report.period.to)}, your business recorded{" "}
+              <strong>{report.metrics.salesCount.toLocaleString()} sale{report.metrics.salesCount === 1 ? "" : "s"}</strong>,
+              generating <strong>{formatMoney(report.metrics.revenue)}</strong> in sales revenue.
+              You spent <strong>{formatMoney(report.metrics.purchaseSpend)}</strong> acquiring inventory across{" "}
+              {report.metrics.purchasesCount.toLocaleString()} purchase record{report.metrics.purchasesCount === 1 ? "" : "s"},
+              and recorded <strong>{formatMoney(report.metrics.expenses)}</strong> in operating expenses.
+            </p>
+            {report.cogsCoverage.complete ? (
+              <p className="mt-2 text-sm leading-6 text-gray-700">
+                After accounting for the cost of items sold, your business made a{" "}
+                <strong>{Number(report.metrics.grossProfit) < 0 ? "gross loss" : "gross profit"} of {formatMoney(Math.abs(Number(report.metrics.grossProfit) || 0))}</strong>.
+                After operating expenses, the result was a{" "}
+                <strong>{Number(report.metrics.netProfit) < 0 ? "net loss" : "net profit"} of {formatMoney(Math.abs(Number(report.metrics.netProfit) || 0))}</strong>.
+              </p>
+            ) : (
+              <p className="mt-2 text-sm leading-6 text-amber-800">
+                Profit figures cannot be confirmed for this period because cost history is missing for some sold items. StoreWise has withheld gross and net profit rather than estimating them.
+              </p>
+            )}
+            <p className="mt-2 text-xs text-gray-500">
+              Inventory purchases are shown separately from cost of goods sold because some purchased items may still be in stock.
+            </p>
+          </section>
 
           <section
             className="mt-5 grid min-w-0 gap-5 xl:grid-cols-2"
@@ -680,6 +707,22 @@ const Analytics = () => {
                 readability.
               </p>
               <RevenueTrendChart trends={report.trends} />
+            </article>
+
+            <article className="surface-card min-w-0 p-4 sm:p-5">
+              <p className="section-label">Purchase trend</p>
+              <h2 className="mt-1 text-base font-semibold">Inventory spending over time</h2>
+              <p className="mt-1 text-xs text-gray-500">Monthly money spent acquiring stock in the selected period.</p>
+              <div className="mt-4">
+                <BarChart
+                  data={purchaseTrendData}
+                  ariaLabel="Monthly inventory purchase spending"
+                  valueLabel="Purchase spending"
+                  emptyMessage="No inventory purchases were recorded in this period."
+                  formatValue={formatCompactMoney}
+                  color="#527FA5"
+                />
+              </div>
             </article>
 
             <article className="surface-card min-w-0 p-4 sm:p-5">

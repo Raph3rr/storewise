@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import api from "../services/api.js";
 import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 import ImageUpload from "../components/common/ImageUpload.jsx";
 
 const categories = [
@@ -73,7 +73,7 @@ const SettingsBusiness = () => {
     }
   };
 
-  if (loading) return <Loader label="Loading business details..." />;
+  if (loading) return <PageSkeleton variant="settings" />;
 
   if (error && !form) {
     return (
@@ -215,8 +215,8 @@ const SettingsBusiness = () => {
           />
         </div>
 
-        <Button type="submit" disabled={submitting} className="mt-2">
-          {submitting ? "Saving..." : "Save changes"}
+        <Button type="submit" loading={submitting} loadingLabel="Saving changes..." className="mt-2">
+          Save changes
         </Button>
       </form>
     </div>

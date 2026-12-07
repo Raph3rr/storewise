@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const Products = () => {
   const navigate = useNavigate();
@@ -92,6 +92,25 @@ const Products = () => {
   const lowStockProducts = products.filter(
     (product) => product.quantity <= threshold,
   );
+  const lowStockCount = products.filter(
+    (product) => product.quantity > 0 && product.quantity <= threshold,
+  ).length;
+  const outOfStockCount = products.filter(
+    (product) => product.quantity <= 0,
+  ).length;
+  const productsWithUnknownCost = products.filter(
+    (product) =>
+      product.quantity > 0 &&
+      (product.weightedAverageCost === null ||
+        product.weightedAverageCost === undefined ||
+        !Number.isFinite(Number(product.weightedAverageCost))),
+  ).length;
+  const inventoryValue = products.reduce((sum, product) => {
+    const cost = Number(product.weightedAverageCost);
+    return sum + (product.quantity > 0 && Number.isFinite(cost) ? product.quantity * cost : 0);
+  }, 0);
+  const money = (value) =>
+    `₦${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
   const visibleProducts = useMemo(() => {
     const query = search.trim().toLowerCase();
     return products.filter((product) => {
@@ -115,8 +134,10 @@ const Products = () => {
     });
   }, [products, search, filter, threshold]);
 
+  if (loading) return <PageSkeleton variant="products" />;
+
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <div className="page-header">
         <div>
           <p className="section-label">Inventory</p>
@@ -129,6 +150,12 @@ const Products = () => {
           <Button>Record purchase</Button>
         </Link>
       </div>
+
+      <section className="summary-strip mb-5 grid grid-cols-2 sm:grid-cols-3" aria-label="Inventory overview">
+        <div className="summary-item"><p className="summary-label">Total inventory value</p><p className="summary-value">{productsWithUnknownCost > 0 ? "Incomplete" : money(inventoryValue)}</p><p className="summary-hint">Cost of stock on hand</p></div>
+        <div className="summary-item"><p className="summary-label">Low stock</p><p className="summary-value">{lowStockCount.toLocaleString()}</p><p className="summary-hint">Products needing attention</p></div>
+        <div className="summary-item"><p className="summary-label">Out of stock</p><p className="summary-value">{outOfStockCount.toLocaleString()}</p><p className="summary-hint">No units remaining</p></div>
+      </section>
 
       <div className="mb-5 rounded-lg border border-gray-200 bg-white px-3 py-3 sm:px-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -146,14 +173,17 @@ const Products = () => {
             />
             <span className="text-gray-600">units or fewer</span>
           </div>
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={handleSaveThreshold}
-            disabled={savingThreshold || Number(thresholdInput) === threshold}
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            loading={savingThreshold}
+            loadingLabel="Saving alert..."
+            disabled={Number(thresholdInput) === threshold}
+            className="min-h-10 w-full sm:w-auto"
           >
-            {savingThreshold ? "Saving..." : "Save alert"}
-          </button>
+            Save alert
+          </Button>
           <span className="border-t border-gray-100 pt-2 text-xs text-gray-500 sm:ml-auto sm:border-0 sm:pt-0">
             {lowStockProducts.length} product
             {lowStockProducts.length === 1 ? "" : "s"} need attention
@@ -204,9 +234,7 @@ const Products = () => {
         </select>
       </div>
 
-      {loading ? (
-        <Loader label="Loading products..." />
-      ) : products.length === 0 ? (
+      {products.length === 0 ? (
         <div className="surface-card px-5 py-12 text-center">
           <h2 className="text-lg font-semibold">
             Your catalogue is ready for its first purchase
@@ -400,6 +428,9 @@ const Products = () => {
                 disabled={deletingProduct}
                 className="inline-flex min-h-10 items-center justify-center rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
+                {deletingProduct && (
+                  <span aria-hidden="true" className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                )}
                 {deletingProduct ? "Deleting..." : "Delete Product"}
               </button>
             </div>

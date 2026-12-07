@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api.js";
 import Input from "../components/common/Input.jsx";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 import ImageUpload from "../components/common/ImageUpload.jsx";
 
 const ProductForm = () => {
@@ -43,7 +43,7 @@ const ProductForm = () => {
     finally { setSubmitting(false); }
   };
 
-  if (loading) return <Loader label="Loading product..." />;
+  if (loading) return <PageSkeleton variant="form" />;
 
   return (
     <div className="page-shell max-w-3xl">
@@ -56,7 +56,7 @@ const ProductForm = () => {
         {form.price === "" && <p className="-mt-4 text-xs text-amber-800">Selling price needed before this product can be sold.</p>}
         <Input label="Category (optional)" name="category" value={form.category} onChange={handleChange} />
         <div className="rounded-md bg-[#E8EFF6] px-3 py-2 text-sm text-gray-600">Current stock: <strong className="text-gray-800">{currentStock}</strong>. To change stock, record a purchase.</div>
-        <div className="flex flex-wrap gap-3 pt-1"><Button type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save changes"}</Button><Button type="button" variant="secondary" onClick={() => navigate("/products")}>Cancel</Button></div>
+        <div className="flex flex-wrap gap-3 pt-1"><Button type="submit" loading={submitting} loadingLabel="Saving changes...">Save changes</Button><Button type="button" variant="secondary" onClick={() => navigate("/products")}>Cancel</Button></div>
       </form>
     </div>
   );

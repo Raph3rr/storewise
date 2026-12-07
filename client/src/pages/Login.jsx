@@ -53,7 +53,7 @@ const Login = () => {
           <form onSubmit={handleSubmit} className="auth-form-fields">
             <Input label="Email" name="email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
             <PasswordInput label="Password" name="password" autoComplete="current-password" value={form.password} onChange={handleChange} required />
-            <Button type="submit" disabled={submitting} className="mt-1 w-full py-2.5">{submitting ? "Logging in..." : "Log in"}</Button>
+            <Button type="submit" loading={submitting} loadingLabel="Logging in..." className="mt-1 w-full py-2.5">Log in</Button>
           </form>
 
           <p className="auth-switch">Don&apos;t have an account? <Link to="/register">Create one</Link></p>

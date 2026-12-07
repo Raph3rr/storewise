@@ -4,7 +4,7 @@ import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import Input from "../components/common/Input.jsx";
 import ImageUpload from "../components/common/ImageUpload.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const today = () => {
   const date = new Date();
@@ -67,7 +67,7 @@ const PurchaseForm = () => {
     finally { setSubmitting(false); }
   };
 
-  if (loading) return <Loader label="Loading products..." />;
+  if (loading) return <PageSkeleton variant="form" />;
   const selectedProduct = products.find((product) => product._id === productId);
 
   return (
@@ -105,7 +105,7 @@ const PurchaseForm = () => {
 
         <div className="flex flex-col gap-3 rounded-md bg-[#E8EFF6] px-4 py-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium text-gray-700">Total purchase cost</p><p className="mt-0.5 text-xs text-gray-500">Quantity × purchase unit cost. This does not change selling price.</p></div><p className="text-xl font-semibold text-brand-navy">{money(totalCost)}</p></div>
         {mode === "new" && newProduct.price === "" && <p className="-mt-3 text-sm text-amber-800">Selling price needed. This product cannot be sold until you add a selling price in Products.</p>}
-        <div className="flex flex-wrap gap-3"><Button type="submit" disabled={submitting}>{submitting ? "Saving purchase..." : "Save purchase"}</Button><Button type="button" variant="secondary" onClick={() => navigate(returnTo)}>Cancel</Button></div>
+        <div className="flex flex-wrap gap-3"><Button type="submit" loading={submitting} loadingLabel="Saving purchase...">Save purchase</Button><Button type="button" variant="secondary" onClick={() => navigate(returnTo)}>Cancel</Button></div>
       </form>
     </div>
   );

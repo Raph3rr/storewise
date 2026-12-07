@@ -58,7 +58,7 @@ const Register = () => {
             <Input label="Phone (optional)" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={handleChange} />
             <PasswordInput label="Password" name="password" autoComplete="new-password" value={form.password} onChange={handleChange} required minLength={6} />
             <PasswordInput label="Confirm password" name="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} required minLength={6} />
-            <Button type="submit" disabled={submitting} className="mt-1 w-full py-2.5">{submitting ? "Creating account..." : "Create account"}</Button>
+            <Button type="submit" loading={submitting} loadingLabel="Creating account..." className="mt-1 w-full py-2.5">Create account</Button>
           </form>
           <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
         </div>

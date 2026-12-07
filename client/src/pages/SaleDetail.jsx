@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import api from "../services/api.js";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const SaleDetail = () => {
   const { id } = useParams();
@@ -40,7 +40,7 @@ const SaleDetail = () => {
     };
   }, [id]);
 
-  if (loading) return <Loader label="Loading sale..." />;
+  if (loading) return <PageSkeleton variant="detail" />;
   if (error) return <div className="p-6 text-danger text-sm">{error}</div>;
   if (!sale) return null;
 

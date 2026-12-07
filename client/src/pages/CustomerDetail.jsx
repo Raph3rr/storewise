@@ -4,7 +4,7 @@ import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import Input from "../components/common/Input.jsx";
 import Modal from "../components/common/Modal.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const CustomerDetail = () => {
   const { id } = useParams();
@@ -83,7 +83,7 @@ const CustomerDetail = () => {
     }
   };
 
-  if (loading) return <Loader label="Loading customer..." />;
+  if (loading) return <PageSkeleton variant="detail" />;
   if (error) return <div className="p-6 text-danger text-sm">{error}</div>;
   if (!customer) return null;
 
@@ -181,8 +181,8 @@ const CustomerDetail = () => {
             value={form.address}
             onChange={handleChange}
           />
-          <Button type="submit" disabled={submitting} className="mt-1">
-            {submitting ? "Saving..." : "Save changes"}
+          <Button type="submit" loading={submitting} loadingLabel="Saving changes..." className="mt-1">
+            Save changes
           </Button>
         </form>
       </Modal>

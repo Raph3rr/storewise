@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const ReceiptDetail = () => {
   const { id } = useParams();
@@ -42,7 +42,7 @@ const ReceiptDetail = () => {
     }
   };
 
-  if (loading) return <Loader label="Loading receipt..." />;
+  if (loading) return <PageSkeleton variant="detail" />;
   if (error) return <div className="p-6 text-danger text-sm">{error}</div>;
   if (!receipt) return null;
 

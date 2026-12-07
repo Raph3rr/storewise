@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandLockup from "../common/BrandLockup.jsx";
@@ -57,6 +57,12 @@ const DashboardLayout = () => {
     user?.email ||
     "Account";
   const closeSidebar = () => setSidebarOpen(false);
+
+  useEffect(() => {
+    // Each new application route starts at the top, regardless of the
+    // previous page's scroll position.
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
 
   const handleLogout = async () => {
     closeSidebar();
@@ -161,7 +167,7 @@ const DashboardLayout = () => {
         </div>
       </aside>
 
-      <main className="app-content min-h-[calc(100vh-52px)] flex-1 overflow-x-hidden md:min-h-screen">
+      <main className="app-content relative min-h-[calc(100vh-52px)] flex-1 overflow-x-hidden md:min-h-screen">
         <Outlet />
       </main>
     </div>

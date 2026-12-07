@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const SettingsReceipts = () => {
   const [footerMessage, setFooterMessage] = useState("");
@@ -61,7 +61,7 @@ const SettingsReceipts = () => {
     }
   };
 
-  if (loading) return <Loader label="Loading receipt settings..." />;
+  if (loading) return <PageSkeleton variant="settings" />;
 
   return (
     <div className="p-6 max-w-lg">
@@ -149,8 +149,8 @@ const SettingsReceipts = () => {
           </div>
         </fieldset>
 
-        <Button type="submit" disabled={submitting} className="mt-2">
-          {submitting ? "Saving..." : "Save changes"}
+        <Button type="submit" loading={submitting} loadingLabel="Saving changes..." className="mt-2">
+          Save changes
         </Button>
       </form>
     </div>

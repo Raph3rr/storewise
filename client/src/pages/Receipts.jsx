@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api.js";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const Receipts = () => {
   const [receipts, setReceipts] = useState([]);
@@ -23,6 +23,8 @@ const Receipts = () => {
     };
     load();
   }, []);
+
+  if (loading) return <PageSkeleton variant="receipts" />;
 
   const copyLink = async (receipt) => {
     const url = `${window.location.origin}/receipt/${receipt.token}`;
@@ -87,11 +89,7 @@ const Receipts = () => {
             All receipts
           </h2>
         </div>
-        {loading ? (
-          <div className="surface-card p-6">
-            <Loader label="Loading receipts..." />
-          </div>
-        ) : receipts.length === 0 ? (
+        {receipts.length === 0 ? (
           <div className="surface-card px-5 py-14 text-center">
             <p className="font-medium text-gray-700">No receipts yet.</p>
             <p className="mt-1 text-sm text-gray-500">

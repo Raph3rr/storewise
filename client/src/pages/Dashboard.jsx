@@ -1,16 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import api from "../services/api.js";
 import DashboardContentSkeleton from "../components/dashboard/DashboardContentSkeleton.jsx";
 import Button from "../components/common/Button.jsx";
 import { buildActivityFeed } from "../utils/activity.js";
+import BarChart from "../components/charts/BarChart.jsx";
+import RevealOnScroll from "../components/common/RevealOnScroll.jsx";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString()}`;
 const isSameDay = (a, b) =>
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
+
+const buildRecentSalesTrend = (sales) => {
+  const today = new Date();
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (6 - index));
+    const daySales = sales.filter((sale) =>
+      isSameDay(new Date(sale.createdAt), date),
+    );
+    return {
+      label: date.toLocaleDateString(undefined, { weekday: "short" }),
+      value: daySales.reduce((sum, sale) => sum + Number(sale.total || 0), 0),
+    };
+  });
+};
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -88,11 +105,12 @@ const Dashboard = () => {
     purchases,
     expenses,
   }).slice(0, 5);
+  const salesTrend = useMemo(() => buildRecentSalesTrend(sales), [sales]);
 
   if (loading) return <DashboardContentSkeleton />;
 
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <div className="page-header">
         <div>
           <p className="section-label">Business overview</p>
@@ -135,10 +153,8 @@ const Dashboard = () => {
         </div>
       )}
 
-      <section
-        className="dashboard-metric-grid grid grid-cols-2 gap-3 sm:gap-4"
-        aria-label="Sales summary"
-      >
+      <RevealOnScroll as="section" className="dashboard-metric-grid" aria-label="Sales summary">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
         <article className="dashboard-metric-card dashboard-metric-card--highlight">
           <p className="dashboard-metric-label">Sales today</p>
           <p className="dashboard-metric-value">{money(todayTotal)}</p>
@@ -153,9 +169,31 @@ const Dashboard = () => {
             From recorded sales this month
           </p>
         </article>
-      </section>
+        </div>
+      </RevealOnScroll>
 
-      <section className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
+      <RevealOnScroll className="mt-5">
+        <article className="surface-card min-w-0 p-4 sm:p-5">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <div>
+              <p className="section-label">Sales performance</p>
+              <h2 className="mt-1 text-base font-semibold">Last 7 days</h2>
+              <p className="mt-1 text-xs text-gray-500">A quick view of your recent sales activity</p>
+            </div>
+            <Link to="/sales" className="shrink-0 text-sm font-medium text-brand hover:underline">View sales</Link>
+          </div>
+          <BarChart
+            data={salesTrend}
+            compact
+            valueLabel="Sales revenue"
+            ariaLabel="Sales revenue over the last seven days"
+            emptyMessage="No sales have been recorded in the last seven days."
+            formatValue={(value) => `₦${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(Number(value) || 0)}`}
+          />
+        </article>
+      </RevealOnScroll>
+
+      <RevealOnScroll as="section" className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">
         <article className="surface-card h-full overflow-hidden">
           <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
             <div>
@@ -267,7 +305,7 @@ const Dashboard = () => {
             </Link>
           </article>
         </div>
-      </section>
+      </RevealOnScroll>
     </div>
   );
 };

@@ -127,10 +127,11 @@ const SettingsAccount = () => {
           </div>
           <Button
             type="submit"
-            disabled={savingProfile}
+            loading={savingProfile}
+            loadingLabel="Saving profile..."
             className="mt-1 self-start"
           >
-            {savingProfile ? "Saving..." : "Save profile"}
+            Save profile
           </Button>
         </form>
       </div>
@@ -189,10 +190,11 @@ const SettingsAccount = () => {
           />
           <Button
             type="submit"
-            disabled={savingPassword}
+            loading={savingPassword}
+            loadingLabel="Updating password..."
             className="mt-1 self-start"
           >
-            {savingPassword ? "Updating..." : "Update password"}
+            Update password
           </Button>
         </form>
       </div>

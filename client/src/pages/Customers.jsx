@@ -4,7 +4,7 @@ import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import Input from "../components/common/Input.jsx";
 import Modal from "../components/common/Modal.jsx";
-import Loader from "../components/common/Loader.jsx";
+import PageSkeleton from "../components/common/PageSkeleton.jsx";
 
 const Customers = () => {
   const [customers, setCustomers] = useState([]);
@@ -36,6 +36,8 @@ const Customers = () => {
   useEffect(() => {
     load();
   }, []);
+
+  if (loading) return <PageSkeleton variant="customers" />;
 
   const openModal = () => {
     setForm({ name: "", phone: "", email: "", address: "" });
@@ -102,11 +104,7 @@ const Customers = () => {
           </h2>
         </div>
 
-        {loading ? (
-          <div className="surface-card p-6">
-            <Loader label="Loading customers..." />
-          </div>
-        ) : customers.length === 0 ? (
+        {customers.length === 0 ? (
           error ? (
             <div className="surface-card px-5 py-10 text-center text-sm text-gray-500">
               The customer list is unavailable until the loading issue is
@@ -206,7 +204,7 @@ const Customers = () => {
             value={form.address}
             onChange={handleChange}
           />
-          <Button type="submit" disabled={submitting} className="mt-1">
+          <Button type="submit" loading={submitting} loadingLabel="Saving customer..." className="mt-1">
             {submitting ? "Adding..." : "Add Customer"}
           </Button>
         </form>
