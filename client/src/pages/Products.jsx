@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import PageSkeleton from "../components/common/PageSkeleton.jsx";
+import RevealOnScroll from "../components/common/RevealOnScroll.jsx";
 
 const Products = () => {
   const navigate = useNavigate();
@@ -151,12 +152,13 @@ const Products = () => {
         </Link>
       </div>
 
-      <section className="summary-strip mb-5 grid grid-cols-2 sm:grid-cols-3" aria-label="Inventory overview">
+      <RevealOnScroll as="section" className="summary-strip mb-5 grid grid-cols-2 sm:grid-cols-3" aria-label="Inventory overview">
         <div className="summary-item"><p className="summary-label">Total inventory value</p><p className="summary-value">{productsWithUnknownCost > 0 ? "Incomplete" : money(inventoryValue)}</p><p className="summary-hint">Cost of stock on hand</p></div>
         <div className="summary-item"><p className="summary-label">Low stock</p><p className="summary-value">{lowStockCount.toLocaleString()}</p><p className="summary-hint">Products needing attention</p></div>
         <div className="summary-item"><p className="summary-label">Out of stock</p><p className="summary-value">{outOfStockCount.toLocaleString()}</p><p className="summary-hint">No units remaining</p></div>
-      </section>
+      </RevealOnScroll>
 
+      <RevealOnScroll>
       <div className="mb-5 rounded-lg border border-gray-200 bg-white px-3 py-3 sm:px-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
@@ -190,6 +192,7 @@ const Products = () => {
           </span>
         </div>
       </div>
+      </RevealOnScroll>
 
       {lowStockProducts.length > 0 && (
         <div className="mb-5 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
@@ -212,6 +215,7 @@ const Products = () => {
         </div>
       )}
 
+      <RevealOnScroll>
       <div className="mb-4 grid grid-cols-[minmax(0,55fr)_minmax(0,45fr)] gap-2 sm:gap-3">
         <input
           type="search"
@@ -251,7 +255,7 @@ const Products = () => {
           No products match those filters.
         </div>
       ) : (
-        <div className="surface-card overflow-hidden">
+        <div className="surface-card min-w-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left">
@@ -358,6 +362,8 @@ const Products = () => {
           </div>
         </div>
       )}
+
+      </RevealOnScroll>
 
       {productToDelete && (
         <div

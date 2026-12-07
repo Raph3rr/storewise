@@ -1,7 +1,7 @@
 const compactMoney = (value) =>
   `₦${new Intl.NumberFormat(undefined, {
     notation: "compact",
-    maximumFractionDigits: 1,
+    maximumFractionDigits: 0,
   }).format(Number(value) || 0)}`;
 
 const BarChart = ({
@@ -25,8 +25,8 @@ const BarChart = ({
   }
 
   const width = 480;
-  const height = compact ? 176 : 230;
-  const left = 58;
+  const height = compact ? 184 : 220;
+  const left = 54;
   const right = 10;
   const top = 14;
   const bottom = compact ? 35 : 42;
@@ -34,16 +34,16 @@ const BarChart = ({
   const plotHeight = height - top - bottom;
   const maxValue = Math.max(1, ...values);
   const slotWidth = plotWidth / data.length;
-  const barWidth = Math.max(4, Math.min(24, slotWidth * 0.62));
+  const barWidth = Math.max(3, Math.min(13, slotWidth * 0.38));
 
   return (
     <div className="min-w-0">
-      <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium text-gray-500">
+      <div className="mb-2 flex items-center gap-2 text-[16.5px] font-medium text-gray-600">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
         {valueLabel}
       </div>
       <svg
-        className="block h-auto w-full overflow-visible chart-visual"
+        className="chart-visual mx-auto block h-auto w-full overflow-visible"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={ariaLabel}
@@ -60,7 +60,7 @@ const BarChart = ({
           return (
             <g key={fraction}>
               <line x1={left} x2={width - right} y1={y} y2={y} stroke="var(--sw-line)" strokeWidth="1" strokeDasharray="3 5" opacity="0.75" />
-              <text x={left - 8} y={y + 3} textAnchor="end" fill="var(--sw-muted)" fontSize="9">
+              <text x={left - 8} y={y + 3} textAnchor="end" fill="var(--sw-muted)" fontSize="12">
                 {formatValue(maxValue * fraction)}
               </text>
             </g>
@@ -89,7 +89,7 @@ const BarChart = ({
                 y={height - 12}
                 textAnchor="middle"
                 fill="var(--sw-muted)"
-                fontSize={data.length > 8 ? "8" : "9"}
+                fontSize={data.length > 8 ? "11" : "12"}
               >
                 {item.label}
               </text>

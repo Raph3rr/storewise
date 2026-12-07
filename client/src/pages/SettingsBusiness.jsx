@@ -87,7 +87,7 @@ const SettingsBusiness = () => {
   }
 
   return (
-    <div className="p-6 max-w-lg">
+    <div className="p-6 max-w-lg page-enter">
       <Link
         to="/settings"
         className="mb-4 inline-flex min-h-10 items-center justify-center rounded-md bg-brand-light px-4 py-2 text-sm font-medium text-brand-dark transition-colors hover:bg-blue-100/70"

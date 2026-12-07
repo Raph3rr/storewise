@@ -61,7 +61,7 @@ const Receipts = () => {
     "inline-flex min-h-9 items-center justify-center rounded-md border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <header className="page-header">
         <div>
           <p className="section-label mb-2">Customer documents</p>

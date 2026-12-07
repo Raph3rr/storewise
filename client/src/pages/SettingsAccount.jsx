@@ -75,14 +75,14 @@ const SettingsAccount = () => {
   };
 
   return (
-    <div className="p-6 max-w-lg">
+    <div className="p-6 max-w-lg page-enter">
       <Link
         to="/settings"
         className="mb-4 inline-flex min-h-10 items-center justify-center rounded-md bg-brand-light px-4 py-2 text-sm font-medium text-brand-dark transition-colors hover:bg-blue-100/70"
       >
         Back to Settings
       </Link>
-      <h1 className="text-xl font-semibold mt-3 mb-6">Account</h1>
+      <h1 className="text-xl font-semibold mt-3 mb-6">Account Settings</h1>
 
       <div className="bg-white border border-gray-200 rounded-lg p-5 mb-6">
         <h2 className="text-sm font-semibold text-gray-700 mb-4">Profile</h2>

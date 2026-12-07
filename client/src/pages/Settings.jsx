@@ -132,7 +132,7 @@ const Settings = () => {
     <div className="p-6 max-w-xl">
       <h1 className="text-xl font-semibold mb-6">Settings</h1>
       <section
-        className="surface-card mb-5 p-4 sm:p-5"
+        className="mb-6 border-b border-[var(--sw-line)] pb-5"
         aria-labelledby="install-app-title"
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -168,7 +168,7 @@ const Settings = () => {
         )}
       </section>
       <section
-        className="settings-appearance-card surface-card mb-5 p-4 sm:p-5"
+        className="settings-appearance-card mb-6 border-b border-[var(--sw-line)] pb-5"
         aria-labelledby="appearance-title"
       >
         <h2
@@ -203,12 +203,12 @@ const Settings = () => {
           </button>
         </div>
       </section>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col divide-y divide-[var(--sw-line)]">
         {settingsLinks.map((item) => (
           <Link
             key={item.to}
             to={item.to}
-            className="block bg-white border border-gray-200 rounded-lg p-4 hover:border-brand transition-colors"
+            className="block py-4 transition-colors hover:text-brand"
           >
             <div className="flex items-center justify-between gap-3">
               <p className="font-medium text-gray-900">{item.title}</p>

@@ -44,8 +44,8 @@ const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value ||
               </circle>
             );
           })}
-          <text x="90" y="86" textAnchor="middle" fill="var(--sw-ink)" fontSize="13" fontWeight="650">{centerTotal}</text>
-          <text x="90" y="105" textAnchor="middle" fill="var(--sw-muted)" fontSize="9">total expenses</text>
+          <text x="90" y="86" textAnchor="middle" fill="var(--sw-ink)" fontSize="21" fontWeight="700">{centerTotal}</text>
+          <text x="90" y="105" textAnchor="middle" fill="var(--sw-muted)" fontSize="13.75">total expenses</text>
         </svg>
       </div>
       <ul className="grid min-w-0 gap-3">
@@ -53,7 +53,7 @@ const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value ||
           const value = Math.max(0, Number(item.value) || 0);
           const percentage = Math.round((value / total) * 100);
           return (
-            <li key={item.label} className="flex min-w-0 items-center justify-between gap-3 text-xs">
+            <li key={item.label} className="flex min-w-0 items-center justify-between gap-3 text-[16.5px]">
               <span className="flex min-w-0 items-center gap-2 text-gray-700">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: COLORS[index % COLORS.length] }} aria-hidden="true" />
                 <span className="truncate">{item.label}</span>

@@ -173,7 +173,7 @@ const Dashboard = () => {
       </RevealOnScroll>
 
       <RevealOnScroll className="mt-5">
-        <article className="surface-card min-w-0 p-4 sm:p-5">
+        <section className="surface-card min-w-0 p-4 sm:p-5">
           <div className="mb-3 flex items-start justify-between gap-3">
             <div>
               <p className="section-label">Sales performance</p>
@@ -188,9 +188,9 @@ const Dashboard = () => {
             valueLabel="Sales revenue"
             ariaLabel="Sales revenue over the last seven days"
             emptyMessage="No sales have been recorded in the last seven days."
-            formatValue={(value) => `₦${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(Number(value) || 0)}`}
+            formatValue={(value) => `₦${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 0 }).format(Number(value) || 0)}`}
           />
-        </article>
+        </section>
       </RevealOnScroll>
 
       <RevealOnScroll as="section" className="mt-6 grid gap-5 lg:grid-cols-[1.15fr_.85fr]">

@@ -4,6 +4,7 @@ import api from "../services/api.js";
 import Button from "../components/common/Button.jsx";
 import PageSkeleton from "../components/common/PageSkeleton.jsx";
 import BarChart from "../components/charts/BarChart.jsx";
+import RevealOnScroll from "../components/common/RevealOnScroll.jsx";
 
 const money = (value) => `₦${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -68,7 +69,7 @@ const Purchases = () => {
 
       {error && <div role="alert" className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">{error}</div>}
 
-      <section className="mb-5" aria-label="Purchase summary">
+      <RevealOnScroll as="section" className="mb-5" aria-label="Purchase summary">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="section-label">Purchase overview</p>
@@ -86,9 +87,10 @@ const Purchases = () => {
           <div className="summary-item"><p className="summary-label">Number of purchases</p><p className="summary-value">{yearPurchases.length.toLocaleString()}</p><p className="summary-hint">Purchase records</p></div>
           <div className="summary-item"><p className="summary-label">Items purchased</p><p className="summary-value">{totalItems.toLocaleString()}</p><p className="summary-hint">Units acquired</p></div>
         </div>
-      </section>
+      </RevealOnScroll>
 
-      <section className="surface-card mb-7 min-w-0 p-4 sm:p-5" aria-label="Purchase spending trend">
+      <RevealOnScroll>
+      <section className="surface-card mb-6 min-w-0 p-4 sm:p-5" aria-label="Purchase spending trend">
         <p className="section-label">Purchase trend</p>
         <h2 className="mt-1 text-base font-semibold">Monthly purchase spending</h2>
         <p className="mt-1 text-xs text-gray-500">See how much you spent acquiring inventory each month in {selectedYear}.</p>
@@ -96,7 +98,9 @@ const Purchases = () => {
           <BarChart data={monthlyData} ariaLabel={`Monthly purchase spending for ${selectedYear}`} valueLabel="Purchase spending" emptyMessage={`No purchases were recorded in ${selectedYear}.`} formatValue={money} color="#527FA5" />
         </div>
       </section>
+      </RevealOnScroll>
 
+      <RevealOnScroll>
       <div className="mb-4">
         <input type="search" aria-label="Search purchases" placeholder="Search by product or supplier" value={search} onChange={(event) => setSearch(event.target.value)} className="w-full max-w-md rounded-md border border-gray-300 bg-white px-3 py-2 text-sm" />
       </div>
@@ -109,7 +113,7 @@ const Purchases = () => {
       ) : visiblePurchases.length === 0 ? (
         <div className="surface-card px-5 py-10 text-center text-sm text-gray-500">No purchases match that search.</div>
       ) : (
-        <div className="surface-card overflow-hidden">
+        <div className="surface-card min-w-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left">
@@ -138,6 +142,7 @@ const Purchases = () => {
           </div>
         </div>
       )}
+      </RevealOnScroll>
     </div>
   );
 };

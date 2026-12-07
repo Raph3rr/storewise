@@ -70,7 +70,7 @@ const Customers = () => {
   };
 
   return (
-    <div className="page-shell">
+    <div className="page-shell page-enter">
       <header className="page-header">
         <div>
           <p className="section-label">Customer records</p>
@@ -136,7 +136,7 @@ const Customers = () => {
                 </thead>
                 <tbody>
                   {customers.map((customer) => (
-                    <tr key={customer._id} className="border-t border-gray-100">
+                    <tr key={customer._id} className="border-t border-gray-200">
                       <td className="px-5 py-4 font-medium text-gray-800">
                         {customer.name}
                       </td>

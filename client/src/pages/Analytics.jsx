@@ -71,25 +71,25 @@ const RevenueTrendChart = ({ trends }) => {
       </p>
     );
 
-  const width = 360;
-  const height = 238;
-  const left = 62;
+  const width = 480;
+  const height = 220;
+  const left = 72;
   const right = 10;
   const top = 14;
-  const bottom = 48;
+  const bottom = 42;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const maxValue = Math.max(1, ...points.map((point) => point.revenue));
   const slotWidth = plotWidth / points.length;
-  const barWidth = Math.max(3, Math.min(18, slotWidth * 0.62));
+  const barWidth = Math.max(4, Math.min(15, slotWidth * 0.52));
   const labelIndexes = [
     ...new Set([0, Math.floor((points.length - 1) / 2), points.length - 1]),
   ];
 
   return (
     <div className="mt-4 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="inline-flex items-center gap-2 font-medium text-gray-700">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[15.5px]">
+        <span className="inline-flex items-center gap-2 font-medium text-gray-700 text-[15.5px]">
           <span
             className="h-2.5 w-2.5 rounded-sm bg-[#2B6F9F]"
             aria-hidden="true"
@@ -99,7 +99,7 @@ const RevenueTrendChart = ({ trends }) => {
         <span className="text-gray-500">Up to 24 grouped periods</span>
       </div>
       <svg
-        className="mt-2 block h-auto w-full"
+        className="chart-visual mt-2 block h-auto w-full"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="Bar chart showing sales revenue across the selected date range"
@@ -122,7 +122,7 @@ const RevenueTrendChart = ({ trends }) => {
                 y={y + 3}
                 textAnchor="end"
                 fill="var(--sw-muted)"
-                fontSize="10"
+                fontSize="13"
               >
                 {formatCompactMoney(maxValue * fraction)}
               </text>
@@ -173,7 +173,7 @@ const RevenueTrendChart = ({ trends }) => {
               y={height - 15}
               textAnchor={anchor}
               fill="var(--sw-muted)"
-              fontSize="10"
+              fontSize="13"
             >
               {label}
             </text>
@@ -245,7 +245,7 @@ const DonutChart = ({
           y="86"
           textAnchor="middle"
           fill="var(--sw-ink)"
-          fontSize="17"
+          fontSize="22"
           fontWeight="700"
         >
           {centerValue}
@@ -255,7 +255,7 @@ const DonutChart = ({
           y="106"
           textAnchor="middle"
           fill="var(--sw-muted)"
-          fontSize="10"
+          fontSize="13"
         >
           {centerLabel}
         </text>
@@ -282,7 +282,7 @@ const DonutLegend = ({ items, formatValue }) => {
         return (
           <li
             key={item.label}
-            className="flex min-w-0 items-center justify-between gap-3 text-xs"
+            className="flex min-w-0 items-center justify-between gap-3 text-[15.5px]"
           >
             <span className="flex min-w-0 items-center gap-2 text-gray-700">
               <span
@@ -324,14 +324,14 @@ const TopProductsBarChart = ({ products }) => {
           revenue > 0 ? Math.max(2, (revenue / maxRevenue) * 100) : 0;
         return (
           <div key={product.productId || product.name} className="min-w-0">
-            <div className="mb-1 flex min-w-0 items-baseline justify-between gap-3 text-xs">
+            <div className="mb-1 flex min-w-0 items-baseline justify-between gap-3 text-sm">
               <span
-                className="min-w-0 truncate font-medium text-gray-700"
+                className="min-w-0 truncate font-medium text-gray-700 text-[15.5px]"
                 title={product.name}
               >
                 {product.name}
               </span>
-              <span className="shrink-0 font-semibold text-gray-800">
+              <span className="shrink-0 font-semibold text-gray-800 text-[15.5px]">
                 {formatMoney(revenue)}
               </span>
             </div>
@@ -348,7 +348,7 @@ const TopProductsBarChart = ({ products }) => {
                 }}
               />
             </div>
-            <p className="mt-1 text-[11px] text-gray-500">
+            <p className="mt-1 text-[12px] text-gray-500">
               {product.quantitySold} unit{product.quantitySold === 1 ? "" : "s"}{" "}
               sold
             </p>
@@ -464,7 +464,7 @@ const Analytics = () => {
   if (loading) return <PageSkeleton variant="analytics" />;
 
   return (
-    <div className="page-shell page-enter">
+    <div className="page-shell page-enter analytics-page">
       <div className="page-header">
         <div>
           <p className="section-label">Premium insights</p>
@@ -550,7 +550,7 @@ const Analytics = () => {
         <>
           <form
             onSubmit={handleRangeSubmit}
-            className="surface-card mb-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between"
+            className="mb-6 flex flex-col gap-3 border-b border-[var(--sw-line)] pb-5 sm:flex-row sm:items-end sm:justify-between"
           >
             <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
               <div className="flex flex-col gap-1">
@@ -665,9 +665,8 @@ const Analytics = () => {
             {report.metrics.purchasesCount === 1 ? "" : "s"}. Purchase spend is
             shown separately and is not subtracted as COGS.
           </div>
-          <section className="surface-card mt-4 p-4 sm:p-5" aria-labelledby="business-overview-title">
-            <p className="section-label">In plain language</p>
-            <h2 id="business-overview-title" className="mt-1 text-base font-semibold">Your business overview</h2>
+          <section className="mt-5 border-b border-[var(--sw-line)] pb-5" aria-labelledby="business-overview-title">
+            <h2 id="business-overview-title" className="mt-1 text-base font-semibold">Your Business Overview</h2>
             <p className="mt-3 text-sm leading-6 text-gray-700">
               Between {formatDay(report.period.from)} and {formatDay(report.period.to)}, your business recorded{" "}
               <strong>{report.metrics.salesCount.toLocaleString()} sale{report.metrics.salesCount === 1 ? "" : "s"}</strong>,
@@ -697,22 +696,22 @@ const Analytics = () => {
             className="mt-5 grid min-w-0 gap-5 xl:grid-cols-2"
             aria-label="Analytics charts"
           >
-            <article className="surface-card min-w-0 p-4 sm:p-5">
+            <article className="analytics-chart-section min-w-0 border-b border-[var(--sw-line)] pb-5">
               <p className="section-label">Revenue trend</p>
               <h2 className="mt-1 text-base font-semibold">
                 Sales revenue over time
               </h2>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-[13px] text-gray-600">
                 Long date ranges are grouped into up to 24 periods for
                 readability.
               </p>
               <RevenueTrendChart trends={report.trends} />
             </article>
 
-            <article className="surface-card min-w-0 p-4 sm:p-5">
+            <article className="analytics-chart-section min-w-0 border-b border-[var(--sw-line)] pb-5">
               <p className="section-label">Purchase trend</p>
               <h2 className="mt-1 text-base font-semibold">Inventory spending over time</h2>
-              <p className="mt-1 text-xs text-gray-500">Monthly money spent acquiring stock in the selected period.</p>
+              <p className="mt-1 text-[13px] text-gray-600">Monthly money spent acquiring stock in the selected period.</p>
               <div className="mt-4">
                 <BarChart
                   data={purchaseTrendData}
@@ -725,7 +724,7 @@ const Analytics = () => {
               </div>
             </article>
 
-            <article className="surface-card min-w-0 p-4 sm:p-5">
+            <article className="analytics-chart-section min-w-0 border-b border-[var(--sw-line)] pb-5">
               <p className="section-label">Expense analysis</p>
               <h2 className="mt-1 text-base font-semibold">
                 Spend by category
@@ -751,7 +750,7 @@ const Analytics = () => {
               )}
             </article>
 
-            <article className="surface-card min-w-0 p-4 sm:p-5">
+            <article className="analytics-chart-section min-w-0 border-b border-[var(--sw-line)] pb-5">
               <p className="section-label">Product performance</p>
               <h2 className="mt-1 text-base font-semibold">
                 Top products by sales
@@ -759,7 +758,7 @@ const Analytics = () => {
               <TopProductsBarChart products={report.topProducts} />
             </article>
 
-            <article className="surface-card min-w-0 p-4 sm:p-5">
+            <article className="analytics-chart-section min-w-0 border-b border-[var(--sw-line)] pb-5">
               <p className="section-label">Current inventory</p>
               <h2 className="mt-1 text-base font-semibold">Stock status</h2>
               {productCount === 0 ? (

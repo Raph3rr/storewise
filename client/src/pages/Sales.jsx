@@ -96,7 +96,7 @@ const Sales = () => {
         </div>
       </section>
 
-      <section className="surface-card mb-7 min-w-0 p-4 sm:p-5" aria-label="Sales trend">
+      <section className="surface-card mb-6 min-w-0 p-4 sm:p-5" aria-label="Sales trend">
         <p className="section-label">Sales trend</p>
         <h2 className="mt-1 text-base font-semibold">Monthly sales revenue</h2>
         <p className="mt-1 text-xs text-gray-500">Compare how much your business generated each month in {selectedYear}.</p>
@@ -125,7 +125,7 @@ const Sales = () => {
             </Link>
           </div>
         ) : (
-          <div className="surface-card overflow-hidden">
+          <div className="surface-card min-w-0 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[650px] text-sm">
                 <thead className="text-left">
@@ -139,7 +139,7 @@ const Sales = () => {
                 </thead>
                 <tbody>
                   {sales.map((sale) => (
-                    <tr key={sale._id} className="border-t border-gray-100">
+                    <tr key={sale._id} className="border-t border-gray-200">
                       <td className="px-5 py-4 text-gray-500">{new Date(sale.createdAt).toLocaleString()}</td>
                       <td className="px-5 py-4 font-medium text-gray-800">{sale.customerName}</td>
                       <td className="px-5 py-4 text-gray-600">{sale.items.length} item{sale.items.length !== 1 ? "s" : ""}</td>

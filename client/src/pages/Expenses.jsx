@@ -234,10 +234,10 @@ const Expenses = () => {
         </div>
       </section>
 
-      <section className="surface-card mb-5 p-4 sm:p-5" aria-label="Expense categories">
+      <section className="surface-card mb-6 min-w-0 p-4 sm:p-5" aria-label="Expense categories">
         <p className="section-label">Expense breakdown</p>
         <h2 className="mt-1 text-base font-semibold">Where your money goes</h2>
-        <p className="mt-1 text-xs text-gray-500">Spending by category for {selectedYear}.</p>
+        <p className="mt-1 text-[13px] text-gray-600">Spending by category for {selectedYear}.</p>
         <div className="mt-4">
           <DonutChart items={expenseChartItems} formatValue={money} />
         </div>
@@ -283,7 +283,7 @@ const Expenses = () => {
           No expenses match those filters.
         </div>
       ) : (
-        <div className="surface-card overflow-hidden">
+        <div className="surface-card min-w-0 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-sm">
               <thead className="text-left">

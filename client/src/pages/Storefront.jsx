@@ -153,7 +153,7 @@ const Storefront = () => {
         </p>
       </header>
 
-      <section className="surface-card p-5 sm:p-6">
+      <section className="border-b border-[var(--sw-line)] pb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
@@ -187,7 +187,7 @@ const Storefront = () => {
         </div>
       </section>
 
-      <section className="surface-card mt-5 p-5 sm:p-6">
+      <section className="mt-5 border-b border-[var(--sw-line)] pb-5">
         <h2 className="text-base font-semibold text-gray-900">
           Manage your storefront information
         </h2>
@@ -207,7 +207,7 @@ const Storefront = () => {
       </section>
 
       {business.storefrontEnabled && (
-        <section className="surface-card mt-5 p-5 sm:p-6">
+        <section className="mt-5 pb-2">
           <h2 className="text-base font-semibold text-gray-900">
             View your storefront
           </h2>

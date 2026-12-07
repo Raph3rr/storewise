@@ -47,6 +47,8 @@ main h1 { letter-spacing: -.035em; }
 main table thead { background: #F0F4F8; }
 main table th { color: #5B6874; font-size: .74rem; letter-spacing: .025em; }
 main table td, main table th { white-space: normal; }
+main table tbody tr { border-color: #DCE3EA; }
+html[data-theme="dark"] .app-frame main table tbody tr { border-color: #34485A; }
 main input:not([type="checkbox"]), main select, main textarea,
 .auth-form input:not([type="checkbox"]), .auth-form select, .auth-form textarea,
 .auth-form-fields input:not([type="checkbox"]), .password-input {
@@ -405,7 +407,7 @@ html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > main > section.bg-whit
   100% { background-position: -120% 0; }
 }
 .page-enter {
-  animation: page-enter 160ms ease-out both;
+  animation: page-enter 320ms ease-out both;
 }
 @keyframes page-enter {
   from { opacity: .82; }
@@ -429,13 +431,11 @@ html[data-theme="dark"] #root > [class~="bg-[#F7F9FC]"] > main > section.bg-whit
 
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 420ms ease, transform 420ms cubic-bezier(.2,.7,.2,1);
+  transition: opacity 480ms ease;
   transition-delay: var(--reveal-delay, 0ms);
 }
 .scroll-reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
 }
 .chart-bar {
   transform-box: fill-box;
@@ -483,3 +483,128 @@ html[data-theme="dark"] .surface-card .bg-\[\#F7F9FC\] {
 @media (max-width: 520px) {
   .summary-strip.grid-cols-2 .summary-item:last-child:nth-child(3) { grid-column: 1 / -1; border-top: 1px solid var(--sw-line); border-left: 0; }
 }
+
+/* StoreWise readability system: keep every page element legible in both themes. */
+:root {
+  --sw-chart-grid: #D5DEE7;
+  --sw-control-bg: #FFFFFF;
+  --sw-control-border: #BCC9D5;
+  --sw-table-head: #EDF2F7;
+  --sw-table-row: #DCE4EC;
+  --sw-card-bg: #FFFFFF;
+}
+html[data-theme="dark"] .app-frame {
+  --sw-chart-grid: #405366;
+  --sw-control-bg: #131E29;
+  --sw-control-border: #53697D;
+  --sw-table-head: #202E3C;
+  --sw-table-row: #3A4E61;
+  --sw-card-bg: #182431;
+}
+
+/* Slightly strengthen secondary copy and boundaries in the light theme. */
+.app-frame main .text-gray-400,
+.app-frame main .text-gray-500,
+.app-frame main .text-slate-400,
+.app-frame main .text-slate-500 { color: #596A79; }
+.app-frame main .text-gray-600,
+.app-frame main .text-slate-600 { color: #4A5B69; }
+.app-frame main .text-blue-400,
+.app-frame main .text-blue-500,
+.app-frame main .text-sky-500 { color: #245F89; }
+.app-frame main .text-emerald-500,
+.app-frame main .text-green-500 { color: #24734F; }
+.app-frame main .text-amber-500,
+.app-frame main .text-orange-500 { color: #8A5B12; }
+.app-frame main .text-red-400,
+.app-frame main .text-red-500 { color: #B33D36; }
+.app-frame main [class*="border-gray-100"],
+.app-frame main [class*="border-gray-200"],
+.app-frame main [class*="border-gray-300"],
+.app-frame main [class*="border-slate-100"],
+.app-frame main [class*="border-slate-200"],
+.app-frame main [class*="border-slate-300"] { border-color: #D1DBE4; }
+.app-frame main table thead { background: var(--sw-table-head); }
+.app-frame main table th { color: #465766; }
+.app-frame main table tbody tr { border-color: var(--sw-table-row); }
+.app-frame main input:not([type="checkbox"]),
+.app-frame main select,
+.app-frame main textarea {
+  background-color: var(--sw-control-bg);
+  border-color: var(--sw-control-border);
+  color: var(--sw-ink);
+}
+.app-frame main input::placeholder,
+.app-frame main textarea::placeholder { color: #687887; opacity: 1; }
+.app-frame main :focus-visible { outline-color: var(--sw-blue); }
+.chart-visual line { stroke: var(--sw-chart-grid); }
+.chart-visual text { fill: var(--sw-muted); }
+/* Keep charts comfortably sized on wide screens without shrinking mobile charts. */
+.chart-visual { max-width: 620px; margin-left: auto; margin-right: auto; }
+.analytics-chart-section { min-width: 0; }
+
+/* Desktop analytics benefits from quiet grouping; mobile keeps the cleaner open layout. */
+@media (min-width: 1024px) {
+  .analytics-chart-section {
+    padding: 18px;
+    border: 1px solid var(--sw-line);
+    border-radius: 9px;
+    background: var(--sw-card-bg);
+  }
+}
+
+html[data-theme="dark"] .app-frame main {
+  color: #E6EDF4;
+}
+html[data-theme="dark"] .app-frame main .text-gray-900,
+html[data-theme="dark"] .app-frame main .text-gray-800,
+html[data-theme="dark"] .app-frame main .text-gray-700,
+html[data-theme="dark"] .app-frame main .text-slate-900,
+html[data-theme="dark"] .app-frame main .text-slate-800,
+html[data-theme="dark"] .app-frame main .text-slate-700,
+html[data-theme="dark"] .app-frame main .text-black { color: #E6EDF4; }
+html[data-theme="dark"] .app-frame main .text-gray-600,
+html[data-theme="dark"] .app-frame main .text-gray-500,
+html[data-theme="dark"] .app-frame main .text-gray-400,
+html[data-theme="dark"] .app-frame main .text-slate-600,
+html[data-theme="dark"] .app-frame main .text-slate-500,
+html[data-theme="dark"] .app-frame main .text-slate-400 { color: #B4C1CD; }
+html[data-theme="dark"] .app-frame main .text-blue-400,
+html[data-theme="dark"] .app-frame main .text-blue-500,
+html[data-theme="dark"] .app-frame main .text-sky-500,
+html[data-theme="dark"] .app-frame main .text-brand,
+html[data-theme="dark"] .app-frame main .text-brand-dark { color: #A9D1EE; }
+html[data-theme="dark"] .app-frame main .text-emerald-500,
+html[data-theme="dark"] .app-frame main .text-green-500,
+html[data-theme="dark"] .app-frame main .text-success { color: #83D1AA; }
+html[data-theme="dark"] .app-frame main .text-amber-500,
+html[data-theme="dark"] .app-frame main .text-orange-500,
+html[data-theme="dark"] .app-frame main .text-amber-700,
+html[data-theme="dark"] .app-frame main .text-amber-800,
+html[data-theme="dark"] .app-frame main .text-amber-900 { color: #E8C173; }
+html[data-theme="dark"] .app-frame main .text-red-400,
+html[data-theme="dark"] .app-frame main .text-red-500,
+html[data-theme="dark"] .app-frame main .text-danger { color: #F19A8E; }
+html[data-theme="dark"] .app-frame main [class*="border-gray-100"],
+html[data-theme="dark"] .app-frame main [class*="border-gray-200"],
+html[data-theme="dark"] .app-frame main [class*="border-gray-300"],
+html[data-theme="dark"] .app-frame main [class*="border-slate-100"],
+html[data-theme="dark"] .app-frame main [class*="border-slate-200"],
+html[data-theme="dark"] .app-frame main [class*="border-slate-300"] { border-color: #405366; }
+html[data-theme="dark"] .app-frame main table thead { background: var(--sw-table-head); }
+html[data-theme="dark"] .app-frame main table th { color: #C2CFDA; }
+html[data-theme="dark"] .app-frame main table td { color: #D7E0E8; }
+html[data-theme="dark"] .app-frame main table tbody tr { border-color: var(--sw-table-row); }
+html[data-theme="dark"] .app-frame main input:not([type="checkbox"]),
+html[data-theme="dark"] .app-frame main select,
+html[data-theme="dark"] .app-frame main textarea {
+  background-color: var(--sw-control-bg);
+  border-color: var(--sw-control-border);
+  color: #E6EDF4;
+}
+html[data-theme="dark"] .app-frame main input::placeholder,
+html[data-theme="dark"] .app-frame main textarea::placeholder { color: #A8B7C5; opacity: 1; }
+html[data-theme="dark"] .app-frame main select option { background: #182431; color: #E6EDF4; }
+html[data-theme="dark"] .app-frame main .surface-card,
+html[data-theme="dark"] .app-frame main .dashboard-metric-card { border-color: #405366; }
+html[data-theme="dark"] .analytics-chart-section { background: #182431; }
