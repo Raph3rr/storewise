@@ -87,8 +87,8 @@ const RevenueTrendChart = ({ trends }) => {
   ];
 
   return (
-    <div className="mt-4 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[15.5px]">
+    <div className="analytics-revenue-trend-chart mt-4 min-w-0">
+      <div className="analytics-revenue-legend flex flex-wrap items-center justify-between gap-2 text-[15.5px]">
         <span className="inline-flex items-center gap-2 font-medium text-gray-700 text-[15.5px]">
           <span
             className="h-2.5 w-2.5 rounded-sm bg-[#2B6F9F]"
@@ -467,9 +467,15 @@ const Analytics = () => {
     <div className="page-shell page-enter analytics-page">
       <style>{`
         @media (max-width: 639px) {
+          /* Preserve the existing mobile sizing on non-bar Analytics charts. */
           .analytics-page .chart-visual text[font-size="13"] { font-size: 14.04px !important; }
           .analytics-page .chart-visual text[font-size="22"] { font-size: 23.76px !important; }
-          .analytics-page .chart-mobile-legend { font-size: 16.74px !important; }
+          .analytics-page .chart-mobile-legend:not(.chart-bar-legend) { font-size: 16.74px !important; }
+          .analytics-page .chart-bar-legend { font-size: 18.48px !important; }
+
+          /* Revenue Trend alone receives the requested 12% mobile increase. */
+          .analytics-page .analytics-revenue-trend-chart .chart-visual text[font-size="13"] { font-size: 14.56px !important; }
+          .analytics-page .analytics-revenue-trend-chart .analytics-revenue-legend { font-size: 17.36px !important; }
         }
       `}</style>
       <div className="page-header">

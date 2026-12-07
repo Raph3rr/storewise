@@ -3,6 +3,8 @@ const COLORS = ["#2B6F9F", "#6E9FC5", "#1F3A5F", "#C18A3A", "#738292", "#9BB9D1"
 const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value || 0).toLocaleString()}` }) => {
   const total = items.reduce((sum, item) => sum + Math.max(0, Number(item.value) || 0), 0);
   const centerTotal = `₦${new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(total)}`;
+  // Scale long totals down so the amount stays comfortably inside the donut hole.
+  const centerTotalFontSize = Math.max(12, Math.min(18, 132 / centerTotal.length));
   const radius = 56;
   const circumference = 2 * Math.PI * radius;
   let offset = 0;
@@ -19,7 +21,6 @@ const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value ||
     <div className="grid min-w-0 items-center gap-5 sm:grid-cols-[180px_minmax(0,1fr)]">
       <style>{`
         @media (max-width: 639px) {
-          .donut-chart-visual text[font-size="21"] { font-size: 22.68px !important; }
           .donut-chart-visual text[font-size="13.75"] { font-size: 14.85px !important; }
           .donut-mobile-legend { font-size: 17.82px !important; }
         }
@@ -51,8 +52,8 @@ const DonutChart = ({ items = [], formatValue = (value) => `₦${Number(value ||
               </circle>
             );
           })}
-          <text x="90" y="86" textAnchor="middle" fill="var(--sw-ink)" fontSize="21" fontWeight="700">{centerTotal}</text>
-          <text x="90" y="105" textAnchor="middle" fill="var(--sw-muted)" fontSize="13.75">total expenses</text>
+          <text x="90" y="84" textAnchor="middle" fill="var(--sw-ink)" fontSize={centerTotalFontSize} fontWeight="700" textLength={centerTotal.length > 10 ? 76 : undefined} lengthAdjust={centerTotal.length > 10 ? "spacingAndGlyphs" : undefined}>{centerTotal}</text>
+          <text x="90" y="107" textAnchor="middle" fill="var(--sw-muted)" fontSize="13.75">total expenses</text>
         </svg>
       </div>
       <ul className="grid min-w-0 gap-3">

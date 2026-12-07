@@ -608,3 +608,15 @@ html[data-theme="dark"] .app-frame main select option { background: #182431; col
 html[data-theme="dark"] .app-frame main .surface-card,
 html[data-theme="dark"] .app-frame main .dashboard-metric-card { border-color: #405366; }
 html[data-theme="dark"] .analytics-chart-section { background: #182431; }
+
+
+/* On mobile, give Analytics chart sections the same contained card treatment
+   without changing the existing Time Series card or desktop layout. */
+@media (max-width: 639px) {
+  .analytics-page .analytics-chart-section {
+    padding: 16px !important;
+    border: 1px solid var(--sw-line) !important;
+    border-radius: 12px;
+    background: var(--sw-card-bg);
+  }
+}
