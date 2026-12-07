@@ -87,7 +87,7 @@ const RevenueTrendChart = ({ trends }) => {
   ];
 
   return (
-    <div className="analytics-revenue-trend-chart mt-4 min-w-0">
+    <div className="analytics-revenue-chart mt-4 min-w-0">
       <div className="analytics-revenue-legend flex flex-wrap items-center justify-between gap-2 text-[15.5px]">
         <span className="inline-flex items-center gap-2 font-medium text-gray-700 text-[15.5px]">
           <span
@@ -96,10 +96,10 @@ const RevenueTrendChart = ({ trends }) => {
           />
           Sales revenue
         </span>
-        <span className="text-gray-500">Up to 24 grouped periods</span>
+        <span className="analytics-revenue-periods text-gray-500">Up to 24 grouped periods</span>
       </div>
       <svg
-        className="chart-visual mt-2 block h-auto w-full"
+        className="chart-visual analytics-revenue-svg mt-2 block h-auto w-full max-w-full overflow-hidden"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label="Bar chart showing sales revenue across the selected date range"
@@ -146,6 +146,7 @@ const RevenueTrendChart = ({ trends }) => {
               height={barHeight}
               rx="2"
               fill="#2B6F9F"
+              className="analytics-revenue-bar"
             >
               <title>{`${dateLabel}: ${formatMoney(point.revenue)}`}</title>
             </rect>
@@ -202,7 +203,7 @@ const DonutChart = ({
   return (
     <div className="flex min-w-0 flex-col items-center">
       <svg
-        className="chart-visual h-40 w-40 max-w-full"
+        className="chart-visual analytics-donut h-40 w-40 max-w-full"
         viewBox="0 0 180 180"
         role="img"
         aria-label={ariaLabel}
@@ -247,6 +248,7 @@ const DonutChart = ({
           fill="var(--sw-ink)"
           fontSize="22"
           fontWeight="700"
+          className="analytics-donut-total"
         >
           {centerValue}
         </text>
@@ -256,6 +258,7 @@ const DonutChart = ({
           textAnchor="middle"
           fill="var(--sw-muted)"
           fontSize="13"
+          className="analytics-donut-caption"
         >
           {centerLabel}
         </text>
@@ -326,12 +329,12 @@ const TopProductsBarChart = ({ products }) => {
           <div key={product.productId || product.name} className="min-w-0">
             <div className="mb-1 flex min-w-0 items-baseline justify-between gap-3 text-sm">
               <span
-                className="min-w-0 truncate font-medium text-gray-700 text-[15.5px]"
+                className="analytics-product-label min-w-0 truncate font-medium text-gray-700 text-[15.5px]"
                 title={product.name}
               >
                 {product.name}
               </span>
-              <span className="shrink-0 font-semibold text-gray-800 text-[15.5px]">
+              <span className="analytics-product-label shrink-0 font-semibold text-gray-800 text-[15.5px]">
                 {formatMoney(revenue)}
               </span>
             </div>
@@ -348,7 +351,7 @@ const TopProductsBarChart = ({ products }) => {
                 }}
               />
             </div>
-            <p className="mt-1 text-[12px] text-gray-500">
+            <p className="analytics-product-quantity mt-1 text-[12px] text-gray-500">
               {product.quantitySold} unit{product.quantitySold === 1 ? "" : "s"}{" "}
               sold
             </p>
@@ -467,15 +470,27 @@ const Analytics = () => {
     <div className="page-shell page-enter analytics-page">
       <style>{`
         @media (max-width: 639px) {
-          /* Preserve the existing mobile sizing on non-bar Analytics charts. */
-          .analytics-page .chart-visual text[font-size="13"] { font-size: 14.04px !important; }
-          .analytics-page .chart-visual text[font-size="22"] { font-size: 23.76px !important; }
-          .analytics-page .chart-mobile-legend:not(.chart-bar-legend) { font-size: 16.74px !important; }
-          .analytics-page .chart-bar-legend { font-size: 18.48px !important; }
-
-          /* Revenue Trend alone receives the requested 12% mobile increase. */
-          .analytics-page .analytics-revenue-trend-chart .chart-visual text[font-size="13"] { font-size: 14.56px !important; }
-          .analytics-page .analytics-revenue-trend-chart .analytics-revenue-legend { font-size: 17.36px !important; }
+          /* Revenue Trend has its own SVG; keep it inside the card while
+             retaining the improved mobile labels and slot-bounded bars. */
+          .analytics-page .analytics-revenue-svg {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+            overflow: hidden;
+          }
+          .analytics-page .analytics-revenue-svg text[font-size="13"] { font-size: 16.5px !important; }
+          .analytics-page .analytics-revenue-bar { transform: scaleX(1.1); transform-box: fill-box; transform-origin: center; }
+          .analytics-page .analytics-revenue-legend { font-size: 13.5px !important; }
+          .analytics-page .analytics-revenue-periods { font-size: 11.5px !important; }
+          .analytics-page .analytics-chart-section h2 { font-size: 14.5px !important; line-height: 1.35 !important; }
+          .analytics-page .analytics-chart-section > p.mt-1 { font-size: 11.5px !important; line-height: 1.45 !important; }
+          .analytics-page .analytics-chart-section .chart-mobile-legend { font-size: 13.5px !important; }
+          .analytics-page .analytics-product-label { font-size: 13.5px !important; }
+          .analytics-page .analytics-product-quantity { font-size: 11.5px !important; }
+          .analytics-page .analytics-donut-total { font-size: 18px !important; }
+          .analytics-page .analytics-donut-caption { font-size: 11px !important; }
         }
       `}</style>
       <div className="page-header">

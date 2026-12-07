@@ -40,17 +40,27 @@ const BarChart = ({
     <div className="min-w-0">
       <style>{`
         @media (max-width: 639px) {
-          .chart-visual text[font-size="12"] { font-size: 16.13px !important; }
-          .chart-visual text[font-size="11"] { font-size: 14.78px !important; }
-          .chart-mobile-legend { font-size: 22.18px !important; }
+          /* Keep the larger mobile labels, but constrain the SVG to its card. */
+          .chart-visual {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            overflow: hidden;
+          }
+          .chart-visual text[font-size="12"] { font-size: 15.5px !important; }
+          .chart-visual text[font-size="11"] { font-size: 14.2px !important; }
+          .chart-visual .chart-bar { transform: scaleX(1.1); transform-box: fill-box; transform-origin: center; }
+          .chart-mobile-legend { font-size: 14px !important; }
         }
       `}</style>
-      <div className="chart-mobile-legend chart-bar-legend mb-2 flex items-center gap-2 text-[16.5px] font-medium text-gray-600">
+      <div className="chart-mobile-legend mb-2 flex items-center gap-2 text-[16.5px] font-medium text-gray-600">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} aria-hidden="true" />
         {valueLabel}
       </div>
       <svg
-        className="chart-visual mx-auto block h-auto w-full overflow-visible"
+        className="chart-visual mx-auto block h-auto w-full max-w-full overflow-hidden"
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={ariaLabel}
